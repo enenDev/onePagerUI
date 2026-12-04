@@ -222,15 +222,19 @@ def metadata_filter(
 def fetch_metadata(
     is_food_user: bool = Query(
         False,
-        description="Login food_user flag. Accepted now; category filtering comes later.",
+        description="When true, limit business groups and categories to Foods from the category mapping file.",
     ),
     db: Session = Depends(get_db),
 ):
     """
     Fetch all metadata grouped by market as a dictionary mapping each market
     to its retailer, channel, category, and campaign string arrays.
+    A food user receives only the Foods business group and the food categories
+    named in the category mapping file. Other lists are unchanged.
     """
-    return metadata_service.get_cascading_filters(db, MetadataFilterRequest())
+    return metadata_service.get_cascading_filters(
+        db, MetadataFilterRequest(), is_food_user=is_food_user
+    )
 
 
 @router.get(
@@ -243,15 +247,19 @@ def fetch_metadata_items(
     market: Optional[List[str]] = Query(default=None),
     is_food_user: bool = Query(
         False,
-        description="Login food_user flag. Accepted now; category filtering comes later.",
+        description="When true, limit business groups and categories to Foods from the category mapping file.",
     ),
     db: Session = Depends(get_db),
 ):
     """
     Fetch the normalized metadata_items table using the dedicated option-object contract.
     This is intentionally separate from the legacy /api/v1/metadata response.
+    A food user receives only the Foods business group and the food categories
+    named in the category mapping file. Other lists are unchanged.
     """
-    return metadata_service.get_metadata_items(db, markets=market)
+    return metadata_service.get_metadata_items(
+        db, markets=market, is_food_user=is_food_user
+    )
 
 
 @router.get(

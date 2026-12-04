@@ -564,6 +564,71 @@ def test_metadata_get_all(client, db):
     assert isinstance(data["India"]["campaign"], list)
 
 
+def test_food_user_metadata_keeps_only_mapped_food_lists(client, db):
+    """A food user sees Foods and mapped food categories. Others see every list."""
+    us = {
+        "market": "US",
+        "retailer": ["Walmart"],
+        "channel": ["Mass"],
+        "category": ["Hair Care", "Savoury", "Meal Makers", "Not In Map"],
+        "business_group": ["Beauty & Wellbeing", "Foods", "Home Care"],
+        "campaign": ["Spring Promo"],
+    }
+    poland = {
+        "market": "Poland",
+        "retailer": ["Biedronka"],
+        "channel": ["Grocery"],
+        "category": ["Hair Care", "Savoury"],
+        "business_group": ["Foods", "Home Care"],
+    }
+    assert client.post("/api/v1/metadata", json=us).status_code == 200
+    assert client.post("/api/v1/metadata", json=poland).status_code == 200
+
+    full = client.get("/api/v1/metadata").json()
+    assert full["US"]["category"] == ["Hair Care", "Savoury", "Meal Makers", "Not In Map"]
+    assert full["US"]["business_group"] == ["Beauty & Wellbeing", "Foods", "Home Care"]
+
+    food = client.get("/api/v1/metadata", params={"is_food_user": True}).json()
+    assert food["US"]["category"] == ["Savoury", "Meal Makers"]
+    assert food["US"]["business_group"] == ["Foods"]
+    assert food["US"]["retailer"] == ["Walmart"]
+    assert food["US"]["channel"] == ["Mass"]
+    assert food["US"]["campaign"] == ["Spring Promo"]
+    assert food["Poland"]["category"] == []
+    assert food["Poland"]["business_group"] == []
+    assert food["Poland"]["retailer"] == ["Biedronka"]
+
+    items = client.get(
+        "/api/v1/metadata-items",
+        params={"is_food_user": True},
+    ).json()
+    assert items["US"]["category"] == [
+        {"value": "Savoury", "label": "Savoury"},
+        {"value": "Meal Makers", "label": "Meal Makers"},
+    ]
+    assert items["US"]["business_group"] == [{"value": "Foods", "label": "Foods"}]
+    assert items["US"]["retailer"] == [{"value": "Walmart", "label": "Walmart"}]
+    assert {"value": "Spring Promo", "label": "Spring Promo"} in items["US"]["campaign"]
+    assert items["Poland"]["category"] == []
+    assert items["Poland"]["business_group"] == []
+
+    everyone = client.get(
+        "/api/v1/metadata-items",
+        params={"market": "US", "is_food_user": False},
+    ).json()
+    assert [item["value"] for item in everyone["US"]["category"]] == [
+        "Hair Care",
+        "Savoury",
+        "Meal Makers",
+        "Not In Map",
+    ]
+    assert [item["value"] for item in everyone["US"]["business_group"]] == [
+        "Beauty & Wellbeing",
+        "Foods",
+        "Home Care",
+    ]
+
+
 def test_upsert_metadata_create_new(client, db):
     """Test 19: POST /metadata creates new market metadata record."""
     resp = client.post(

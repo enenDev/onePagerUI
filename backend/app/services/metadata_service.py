@@ -5,6 +5,7 @@ from fastapi import HTTPException, status
 
 from app.repositories.metadata_repository import metadata_repository
 from app.repositories.campaign_repository import campaign_repository
+from app.services.food_metadata import apply_food_user_metadata
 from app.models.campaign import Campaign
 from app.models.metadata_item import MetadataItem
 from app.utils.helpers import generate_uuid, utcnow
@@ -76,7 +77,10 @@ class MetadataService:
         return list(seen.values())
 
     def get_cascading_filters(
-        self, db: Session, request: Optional[MetadataFilterRequest] = None
+        self,
+        db: Session,
+        request: Optional[MetadataFilterRequest] = None,
+        is_food_user: bool = False,
     ) -> Dict[str, MarketMetadataItem]:
         """
         Returns a dictionary keyed by market name.
@@ -141,10 +145,13 @@ class MetadataService:
                     year=[],
                 )
 
-        return response
+        return apply_food_user_metadata(response, is_food_user)
 
     def get_metadata_items(
-        self, db: Session, markets: Optional[List[str]] = None
+        self,
+        db: Session,
+        markets: Optional[List[str]] = None,
+        is_food_user: bool = False,
     ) -> Dict[str, MetadataItemMarketResponse]:
         """
         Return metadata_items in the normalized form for /api/v1/metadata-items.
@@ -200,7 +207,7 @@ class MetadataService:
                 campaign=self._to_option_items(self._clean_string_list(c_list)),
             )
 
-        return response
+        return apply_food_user_metadata(response, is_food_user)
 
     def get_metadata_item_lookup(
         self, db: Session, markets: Optional[List[str]] = None
