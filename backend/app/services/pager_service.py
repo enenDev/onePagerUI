@@ -15,6 +15,7 @@ from app.models.pager import Pager
 from app.models.pillar import Pillar
 from app.models.pillar_initiative import PillarInitiative
 from app.repositories.pager_repository import pager_repository
+from app.services.food_metadata import FOOD_BUSINESS_GROUP
 from app.repositories.pillar_repository import pillar_repository
 from app.repositories.pillar_initiative_repository import initiative_repository
 from app.schemas.pager_schema import (
@@ -179,6 +180,14 @@ class PagerService:
         limit: int = 100,
     ) -> "FetchAllPagersResponse":
         from app.schemas.pager_schema import FetchAllPagersResponse
+        # Home and import share this request. A food user only sees pagers
+        # stored with the Foods business group. Their other filters still apply.
+        # A non-food user keeps the business group they sent, including Foods.
+        business_group = (
+            [FOOD_BUSINESS_GROUP]
+            if filters.is_food_user
+            else (filters.business_group or [])
+        )
         pagers = pager_repository.fetch_all_pagers(
             db,
             user_id=filters.user_id or [],
@@ -188,7 +197,7 @@ class PagerService:
             category=filters.category or [],
             campaign=filters.campaign or [],
             campaign_focus=filters.campaign_focus or [],
-            business_group=filters.business_group or [],
+            business_group=business_group,
             year=filters.year or [],
             pager_type=filters.pager_type or [],
             status=filters.status or [],

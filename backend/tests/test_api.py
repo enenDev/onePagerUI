@@ -441,6 +441,51 @@ def test_archived_appears_in_fetch_all_by_default(client):
     assert pager_id in pager_ids
 
 
+def test_food_user_fetch_all_returns_only_foods_pagers(client):
+    """Home and import share fetch-all. A food user sees only Foods pagers."""
+    foods = _minimal_pager()
+    foods["title"] = "Foods list pager"
+    foods["business_group"] = "Foods"
+    foods["pager_type"] = "national"
+    other = _minimal_pager()
+    other["title"] = "Home Care list pager"
+    other["business_group"] = "Home Care"
+    other["pager_type"] = "national"
+    foods_id = client.post("/api/v1/pagers", json=foods).json()["pager_id"]
+    other_id = client.post("/api/v1/pagers", json=other).json()["pager_id"]
+
+    food_ids = [
+        pager["pager_id"]
+        for pager in client.post(
+            "/api/v1/pagers/fetch-all",
+            json={"is_food_user": True},
+        ).json()["pagers"]
+    ]
+    assert foods_id in food_ids
+    assert other_id not in food_ids
+
+    # A food user cannot widen the list by sending another business group.
+    narrowed_ids = [
+        pager["pager_id"]
+        for pager in client.post(
+            "/api/v1/pagers/fetch-all",
+            json={"is_food_user": True, "business_group": ["Home Care"]},
+        ).json()["pagers"]
+    ]
+    assert foods_id in narrowed_ids
+    assert other_id not in narrowed_ids
+
+    everyone_ids = [
+        pager["pager_id"]
+        for pager in client.post(
+            "/api/v1/pagers/fetch-all",
+            json={"is_food_user": False},
+        ).json()["pagers"]
+    ]
+    assert foods_id in everyone_ids
+    assert other_id in everyone_ids
+
+
 def test_deleted_not_in_fetch_all(client):
     """Test 14: Deleted pager does NOT appear in fetch-all pagers by default."""
     payload = _minimal_pager()
