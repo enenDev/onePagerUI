@@ -21,6 +21,8 @@ export type DashboardFilterPayload = {
   markets: string[];
   current: IsoDateRange;
   previous: IsoDateRange;
+  /** From the login food_user role. Filtering uses this in a later change. */
+  is_food_user: boolean;
 };
 
 export type FunnelResponse = {

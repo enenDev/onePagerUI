@@ -219,7 +219,13 @@ def metadata_filter(
     summary="Fetch All Metadata",
     tags=["Pagers"],
 )
-def fetch_metadata(db: Session = Depends(get_db)):
+def fetch_metadata(
+    is_food_user: bool = Query(
+        False,
+        description="Login food_user flag. Accepted now; category filtering comes later.",
+    ),
+    db: Session = Depends(get_db),
+):
     """
     Fetch all metadata grouped by market as a dictionary mapping each market
     to its retailer, channel, category, and campaign string arrays.
@@ -235,6 +241,10 @@ def fetch_metadata(db: Session = Depends(get_db)):
 )
 def fetch_metadata_items(
     market: Optional[List[str]] = Query(default=None),
+    is_food_user: bool = Query(
+        False,
+        description="Login food_user flag. Accepted now; category filtering comes later.",
+    ),
     db: Session = Depends(get_db),
 ):
     """

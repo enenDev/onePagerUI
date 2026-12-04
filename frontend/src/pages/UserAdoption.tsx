@@ -137,6 +137,9 @@ export function UserAdoption() {
     setAdoption({ loading: false, data: result.adoption });
     setApplying(false);
   };
+  const isFoodUser = useAppSelector(
+    (state) => state.user.currentUser.isFoodUser,
+  );
   useEffect(() => {
     void dispatch(fetchMetadata());
   }, [dispatch])
@@ -147,6 +150,7 @@ export function UserAdoption() {
       markets: markets.map((market) => market.value).filter(Boolean),
       current: ranges.current,
       previous: ranges.previous,
+      is_food_user: isFoodUser,
     };
     appliedQuery.current = { body, period: DEFAULT_PERIOD };
     let cancelled = false;
@@ -160,7 +164,7 @@ export function UserAdoption() {
     return () => {
       cancelled = true;
     };
-  }, [markets]);
+  }, [markets, isFoodUser]);
 
   const applyFilters = () => {
     if (period === "custom") {
@@ -190,6 +194,7 @@ export function UserAdoption() {
         ),
         current: ranges.current,
         previous: ranges.previous,
+        is_food_user: isFoodUser,
       },
       period,
     );
@@ -214,6 +219,7 @@ export function UserAdoption() {
         markets: markets.map((market) => market.value).filter(Boolean),
         current: ranges.current,
         previous: ranges.previous,
+        is_food_user: isFoodUser,
       },
       DEFAULT_PERIOD,
     );

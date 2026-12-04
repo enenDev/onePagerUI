@@ -140,6 +140,8 @@ class FetchAllPagersRequest(BaseModel):
     year: Optional[List[str]] = Field(default_factory=list)
     pager_type: Optional[List[str]] = Field(default_factory=list)
     status: Optional[List[str]] = Field(default_factory=list)
+    # Sent from the login food_user role. Not used to filter yet.
+    is_food_user: bool = False
 
 
 class BulkExportRequest(BaseModel):

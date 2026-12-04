@@ -9,7 +9,8 @@ import { getUserDetails, type UserDetails } from "@/services/userDetailsApi";
  * ID-token claims or defaulted). initialState below is only a neutral
  * placeholder shown for the brief moment before that fetch resolves — do NOT
  * put real user data here. Replace getCurrentUser with GET /api/me later and
- * keep CurrentUser + UserType + isAnalyst + isAnalystOnly + this thunk shape stable.
+ * keep CurrentUser + UserType + isAnalyst + isAnalystOnly + isFoodUser +
+ * this thunk shape stable.
  * Temporary labels: user_type_1 CSP, user_type_2 CBD, user_type_3 General.
  * Analyst is not a user_type. isAnalystOnly users have no one-pager access.
  */
@@ -30,6 +31,12 @@ export type CurrentUser = {
   isAnalyst: boolean;
   /** Analyst is the only role. No one-pager routes, no dashboard menu item. */
   isAnalystOnly: boolean;
+  /**
+   * Login role or group list includes food_user, beside CSP / CBD / General.
+   * Sent on metadata, one-pager, and dashboard requests. Does not change
+   * create permissions.
+   */
+  isFoodUser: boolean;
 };
 
 interface UserState {
@@ -48,6 +55,7 @@ const initialState: UserState = {
     user_type: "user_type_1",
     isAnalyst: false,
     isAnalystOnly: false,
+    isFoodUser: false,
   },
   userDetails: null,
 };

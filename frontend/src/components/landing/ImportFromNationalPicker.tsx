@@ -100,6 +100,9 @@ export function ImportFromNationalPicker({
   onSubmit,
 }: ImportFromNationalPickerProps) {
   const dispatch = useAppDispatch();
+  const isFoodUser = useAppSelector(
+    (state) => state.user.currentUser.isFoodUser,
+  );
   const filterMetadata = useAppSelector((state) => state.landing.metadata);
   const metadataLoading = useAppSelector(
     (state) => state.landing.metadataLoading,
@@ -153,7 +156,10 @@ export function ImportFromNationalPicker({
       setListLoading(true);
       setListError(null);
       try {
-        const pagers = await submitOnePagerSearch(createEmptyFilters());
+        const pagers = await submitOnePagerSearch(
+          createEmptyFilters(),
+          isFoodUser,
+        );
         if (!cancelled) {
           setItems(pagers);
         }
@@ -172,7 +178,7 @@ export function ImportFromNationalPicker({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [isFoodUser]);
 
   const nationalItems = useMemo(
     () =>

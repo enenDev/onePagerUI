@@ -59,9 +59,13 @@ import type { PagerUpdateArgs } from "@/redux/landingSlice";
  */
 export async function submitOnePagerSearch(
   filters: FilterPayload,
+  isFoodUser = false,
 ): Promise<OnePagerListItem[]> {
   try {
-    const payload = toOnePagerSearchPayload(filters);
+    const payload = {
+      ...toOnePagerSearchPayload(filters),
+      is_food_user: isFoodUser,
+    };
     const { data } = await ApiBase.post(API_ENDPOINTS.fetchAllPagers, payload);
     const pagers = (data.pagers ?? []) as Array<
       OnePagerListItem & { image_url?: string | null }

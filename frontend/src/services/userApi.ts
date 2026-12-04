@@ -81,10 +81,16 @@ function resolveRoles(role: unknown): {
   userType: UserType;
   isAnalyst: boolean;
   isAnalystOnly: boolean;
+  isFoodUser: boolean;
 } {
   const roles = roleList(role);
+  const isFoodUser = roles.includes("FOOD_USER");
   const isAnalyst = roles.includes("ANALYST");
-  const otherRoles = roles.filter((value) => value !== "ANALYST");
+  // food_user sits beside CSP / CBD / General. It must not change that
+  // privilege, and it must not turn an analyst-only user into a one-pager user.
+  const otherRoles = roles.filter(
+    (value) => value !== "ANALYST" && value !== "FOOD_USER",
+  );
   const privilegeRoles = otherRoles.filter((value) =>
     PRIVILEGE_ROLES.has(value),
   );
@@ -94,6 +100,7 @@ function resolveRoles(role: unknown): {
       userType: "user_type_3",
       isAnalyst,
       isAnalystOnly: isAnalyst && otherRoles.length === 0,
+      isFoodUser,
     };
   }
 
@@ -101,6 +108,7 @@ function resolveRoles(role: unknown): {
     userType: toUserType(getHighestPrivilegeRole(privilegeRoles)),
     isAnalyst,
     isAnalystOnly: false,
+    isFoodUser,
   };
 }
 
@@ -112,7 +120,8 @@ function resolveRoles(role: unknown): {
  * Analyst stays a separate flag on that same role array, not a user_type.
  * Replace with GET /api/me via ApiBase once the backend owns the profile +
  * role. Keep the returned shape
- * { id, name, email, initials, user_type, isAnalyst, isAnalystOnly } and
+ * { id, name, email, initials, user_type, isAnalyst, isAnalystOnly, isFoodUser }
+ * and
  * the fetchCurrentUser thunk stable when swapping.
  */
 export async function getCurrentUser(): Promise<CurrentUser> {
@@ -132,16 +141,19 @@ export async function getCurrentUser(): Promise<CurrentUser> {
   let userType: UserType = "user_type_3";
   let isAnalyst = false;
   let isAnalystOnly = false;
+  let isFoodUser = false;
   if (firebaseUser) {
     try {
       const tokenResult = await firebaseUser.getIdTokenResult();
       const claims = tokenResult.claims as FirebaseCustomClaims;
-      const resolved = resolveRoles(claims.firebase?.sign_in_attributes?.role);
+      const attributes = claims.firebase?.sign_in_attributes;
+      const resolved = resolveRoles(attributes?.role);
       userType = resolved.userType;
       isAnalyst = resolved.isAnalyst;
       isAnalystOnly = resolved.isAnalystOnly;
-      // enable in case we need conditioning based on groups
-      // const groups = claims.firebase?.sign_in_attributes?.group;
+      // IT may put food_user on the role list or on the group list.
+      isFoodUser =
+        resolved.isFoodUser || roleList(attributes?.group).includes("FOOD_USER");
     } catch {
       // Keep the default user_type if claims can't be read.
     }
@@ -155,5 +167,6 @@ export async function getCurrentUser(): Promise<CurrentUser> {
     user_type: userType,
     isAnalyst,
     isAnalystOnly,
+    isFoodUser,
   };
 }

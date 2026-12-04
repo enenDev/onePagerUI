@@ -12,6 +12,7 @@ import {
   submitOnePagerSearch,
   updateOnePagerStatus as updateOnePagerRequest,
 } from "@/services/onePagerApi";
+import type { RootState } from "@/redux/store";
 import {
   createEmptyFilters,
   type FilterKey,
@@ -60,12 +61,17 @@ export interface PagerUpdateArgs {
 }
 export const fetchMetadata = createAsyncThunk(
   "landing/fetchMetadata",
-  async () => getMetadata(),
+  async (_, { getState }) =>
+    getMetadata((getState() as RootState).user.currentUser.isFoodUser),
 );
 
 export const fetchOnePagers = createAsyncThunk(
   "landing/fetchOnePagers",
-  async (filters: FilterPayload) => submitOnePagerSearch(filters),
+  async (filters: FilterPayload, { getState }) =>
+    submitOnePagerSearch(
+      filters,
+      (getState() as RootState).user.currentUser.isFoodUser,
+    ),
 );
 
 /**

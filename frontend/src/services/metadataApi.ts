@@ -169,14 +169,16 @@ const transformMetadataItemsData = (
  */
 export const USE_METADATA_ITEMS_SOURCE = true;
 
-export async function getMetadata(): Promise<FilterMetadata> {
+export async function getMetadata(isFoodUser = false): Promise<FilterMetadata> {
   if (USE_METADATA_ITEMS_SOURCE) {
-    return getMetadataItems();
+    return getMetadataItems(isFoodUser);
   }
 
   try {
     // Explicitly fallback to unknown/any for runtime parsing if ApiBase isn't generic
-    const { data } = await ApiBase.get(API_ENDPOINTS.metadata);
+    const { data } = await ApiBase.get(API_ENDPOINTS.metadata, {
+      params: { is_food_user: isFoodUser },
+    });
     const marketData = transformData(data as RawMetadataInput);
     return marketData;
   } catch (error) {
@@ -190,9 +192,13 @@ export async function getMetadata(): Promise<FilterMetadata> {
   }
 }
 
-export async function getMetadataItems(): Promise<FilterMetadata> {
+export async function getMetadataItems(
+  isFoodUser = false,
+): Promise<FilterMetadata> {
   try {
-    const { data } = await ApiBase.get(API_ENDPOINTS.metadataItems);
+    const { data } = await ApiBase.get(API_ENDPOINTS.metadataItems, {
+      params: { is_food_user: isFoodUser },
+    });
     return transformMetadataItemsData(data as MetadataItemsInput);
   } catch (error) {
     if (error instanceof Error) {
