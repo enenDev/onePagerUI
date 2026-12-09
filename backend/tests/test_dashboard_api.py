@@ -344,3 +344,96 @@ def test_api_dashboard_invalid_date_ranges(client):
     }
     resp2 = client.post("/api/v1/dashboard/funnel", json=bad_payload)
     assert resp2.status_code == 400
+
+
+def test_dashboard_splits_food_users_and_foods_pagers(client, db):
+    """Food users and non-food users are counted apart. Foods pagers follow the flag."""
+    db.add_all([
+        UserDetails(
+            email="food.dash@example.com",
+            role="CSP",
+            market="Foodland",
+            is_food_user=True,
+            created_at=datetime(2026, 8, 1, tzinfo=timezone.utc),
+        ),
+        UserDetails(
+            email="other.dash@example.com",
+            role="CSP",
+            market="Foodland",
+            is_food_user=False,
+            created_at=datetime(2026, 8, 1, tzinfo=timezone.utc),
+        ),
+    ])
+    db.add_all([
+        LoginLog(
+            id=generate_uuid(),
+            user_email="food.dash@example.com",
+            role="CSP",
+            login_time=datetime(2026, 9, 5, tzinfo=timezone.utc),
+        ),
+        LoginLog(
+            id=generate_uuid(),
+            user_email="other.dash@example.com",
+            role="CSP",
+            login_time=datetime(2026, 9, 6, tzinfo=timezone.utc),
+        ),
+    ])
+    db.add_all([
+        Pager(
+            pager_id=generate_uuid(),
+            title="Foods pager",
+            market="Foodland",
+            business_group="Foods",
+            scoring_mode=ScoringMode.UNWEIGHTED,
+            status=PagerStatus.PUBLISHED,
+            created_by="food.dash@example.com",
+            published_by="food.dash@example.com",
+            published_at=datetime(2026, 9, 15, tzinfo=timezone.utc),
+        ),
+        Pager(
+            pager_id=generate_uuid(),
+            title="Home Care pager",
+            market="Foodland",
+            business_group="Home Care",
+            scoring_mode=ScoringMode.UNWEIGHTED,
+            status=PagerStatus.PUBLISHED,
+            created_by="other.dash@example.com",
+            published_by="other.dash@example.com",
+            published_at=datetime(2026, 9, 16, tzinfo=timezone.utc),
+        ),
+        Pager(
+            pager_id=generate_uuid(),
+            title="Foods pager by non-food user",
+            market="Foodland",
+            business_group="Foods",
+            scoring_mode=ScoringMode.UNWEIGHTED,
+            status=PagerStatus.PUBLISHED,
+            created_by="other.dash@example.com",
+            published_by="other.dash@example.com",
+            published_at=datetime(2026, 9, 17, tzinfo=timezone.utc),
+        ),
+    ])
+    db.commit()
+
+    period = {
+        "markets": ["Foodland"],
+        "current": {"start": "2026-09-01", "end": "2026-09-30"},
+        "previous": {"start": "2026-08-01", "end": "2026-08-31"},
+    }
+    food = client.post("/api/v1/dashboard/funnel", json={**period, "is_food_user": True})
+    other = client.post("/api/v1/dashboard/funnel", json={**period, "is_food_user": False})
+    assert food.status_code == 200
+    assert other.status_code == 200
+    assert food.json()["provisioned_users"]["total"] == 1
+    assert other.json()["provisioned_users"]["total"] == 1
+
+    food_adoption = client.post(
+        "/api/v1/dashboard/adoption", json={**period, "is_food_user": True}
+    )
+    other_adoption = client.post(
+        "/api/v1/dashboard/adoption", json={**period, "is_food_user": False}
+    )
+    assert food_adoption.status_code == 200
+    assert other_adoption.status_code == 200
+    assert food_adoption.json()["total_one_pagers_published"]["total"] == 1
+    assert other_adoption.json()["total_one_pagers_published"]["total"] == 2

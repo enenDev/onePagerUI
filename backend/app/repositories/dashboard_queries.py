@@ -16,6 +16,8 @@ The 4 API Direct Queries:
 from datetime import datetime
 from typing import Any, Dict, List, Tuple
 
+from app.services.food_metadata import FOOD_BUSINESS_GROUP
+
 
 def _build_market_in_clause(markets: List[str], prefix: str = "m") -> Tuple[str, Dict[str, Any]]:
     """Builds parameterized IN clause for market filtering."""
@@ -27,6 +29,28 @@ def _build_market_in_clause(markets: List[str], prefix: str = "m") -> Tuple[str,
     return placeholders, params
 
 
+def _user_details_filter(
+    markets: List[str],
+    is_food_user: bool,
+    prefix: str = "m",
+) -> Tuple[str, Dict[str, Any]]:
+    """Limit the user list to one side. Food and non-food are counted apart."""
+    placeholders, params = _build_market_in_clause(markets, prefix)
+    params["is_food_user"] = is_food_user
+    parts = ["is_food_user = :is_food_user"]
+    if placeholders:
+        parts.append(f"market IN ({placeholders})")
+    return "\n            WHERE " + " AND ".join(parts), params
+
+
+def _pager_food_clause(is_food_user: bool, params: Dict[str, Any]) -> str:
+    """A food user only counts Foods one-pagers. A non-food user counts every one-pager."""
+    if not is_food_user:
+        return ""
+    params["food_business_group"] = FOOD_BUSINESS_GROUP
+    return "\n              AND p.business_group = :food_business_group"
+
+
 # ===========================================================================
 # 1. API 1: FUNNEL DIRECT QUERY
 # ===========================================================================
@@ -34,6 +58,7 @@ def build_funnel_direct_query(
     start_date: datetime,
     end_date: datetime,
     markets: List[str],
+    is_food_user: bool = False,
 ) -> Tuple[str, Dict[str, Any]]:
     """
     Direct SQL query for Funnel API (/api/v1/dashboard/funnel).
@@ -44,8 +69,8 @@ def build_funnel_direct_query(
     Returns rows for each distinct role and a '__TOTAL__' summary row.
     user_details is filtered strictly by market (created_at is not used).
     """
-    placeholders, params = _build_market_in_clause(markets)
-    market_clause = f"\n            WHERE market IN ({placeholders})" if placeholders else ""
+    market_clause, params = _user_details_filter(markets, is_food_user)
+    pager_food = _pager_food_clause(is_food_user, params)
     params["start_date"] = start_date
     params["end_date"] = end_date
 
@@ -79,7 +104,7 @@ def build_funnel_direct_query(
             WHERE UPPER(p.status) = 'PUBLISHED'
               AND p.published_at IS NOT NULL
               AND p.published_at BETWEEN :start_date AND :end_date
-              AND p.published_by IS NOT NULL
+              AND p.published_by IS NOT NULL{pager_food}
         ),
         engaged_users AS (
             SELECT DISTINCT email FROM eng_users
@@ -128,6 +153,7 @@ def build_onboarding_market_query(
     start_date: datetime,
     end_date: datetime,
     markets: List[str],
+    is_food_user: bool = False,
 ) -> Tuple[str, Dict[str, Any]]:
     """
     Direct SQL query for Onboarding market breakdown (/api/v1/dashboard/onboarding).
@@ -135,8 +161,8 @@ def build_onboarding_market_query(
     per market and role directly in SQL.
     user_details is filtered strictly by market (created_at is not used).
     """
-    placeholders, params = _build_market_in_clause(markets)
-    market_clause = f"\n            WHERE market IN ({placeholders})" if placeholders else ""
+    market_clause, params = _user_details_filter(markets, is_food_user)
+    pager_food = _pager_food_clause(is_food_user, params)
     params["start_date"] = start_date
     params["end_date"] = end_date
 
@@ -195,6 +221,7 @@ def build_onboarding_kpi_query(
     prev_start_date: datetime,
     prev_end_date: datetime,
     markets: List[str],
+    is_food_user: bool = False,
 ) -> Tuple[str, Dict[str, Any]]:
     """
     Direct SQL query for Onboarding KPI Summary (/api/v1/dashboard/onboarding).
@@ -202,8 +229,8 @@ def build_onboarding_kpi_query(
     directly in SQL for both role breakdown and '__TOTAL__'.
     user_details is filtered strictly by market (created_at is not used).
     """
-    placeholders, params = _build_market_in_clause(markets)
-    market_clause = f"\n            WHERE market IN ({placeholders})" if placeholders else ""
+    market_clause, params = _user_details_filter(markets, is_food_user)
+    pager_food = _pager_food_clause(is_food_user, params)
     params["start_date"] = start_date
     params["end_date"] = end_date
     params["prev_start_date"] = prev_start_date
@@ -320,6 +347,7 @@ def build_engagement_market_query(
     start_date: datetime,
     end_date: datetime,
     markets: List[str],
+    is_food_user: bool = False,
 ) -> Tuple[str, Dict[str, Any]]:
     """
     Direct SQL query for Engagement market breakdown (/api/v1/dashboard/engagement).
@@ -327,8 +355,8 @@ def build_engagement_market_query(
     per market and role directly in SQL.
     user_details is filtered strictly by market (created_at is not used).
     """
-    placeholders, params = _build_market_in_clause(markets)
-    market_clause = f"\n            WHERE market IN ({placeholders})" if placeholders else ""
+    market_clause, params = _user_details_filter(markets, is_food_user)
+    pager_food = _pager_food_clause(is_food_user, params)
     params["start_date"] = start_date
     params["end_date"] = end_date
 
@@ -356,7 +384,7 @@ def build_engagement_market_query(
             WHERE UPPER(p.status) = 'PUBLISHED'
               AND p.published_at IS NOT NULL
               AND p.published_at BETWEEN :start_date AND :end_date
-              AND p.published_by IS NOT NULL
+              AND p.published_by IS NOT NULL{pager_food}
         ),
         engaged_users AS (
             SELECT DISTINCT email FROM draft_users
@@ -401,6 +429,7 @@ def build_engagement_kpi_query(
     start_date: datetime,
     end_date: datetime,
     markets: List[str],
+    is_food_user: bool = False,
 ) -> Tuple[str, Dict[str, Any]]:
     """
     Direct SQL query for Engagement KPI Summary (/api/v1/dashboard/engagement).
@@ -408,8 +437,8 @@ def build_engagement_kpi_query(
     and total exports directly in SQL for both role breakdown and '__TOTAL__'.
     user_details is filtered strictly by market (created_at is not used).
     """
-    placeholders, params = _build_market_in_clause(markets)
-    market_clause = f"\n            WHERE market IN ({placeholders})" if placeholders else ""
+    market_clause, params = _user_details_filter(markets, is_food_user)
+    pager_food = _pager_food_clause(is_food_user, params)
     params["start_date"] = start_date
     params["end_date"] = end_date
 
@@ -436,7 +465,7 @@ def build_engagement_kpi_query(
             WHERE UPPER(p.status) = 'PUBLISHED'
               AND p.published_at IS NOT NULL
               AND p.published_at BETWEEN :start_date AND :end_date
-              AND p.published_by IS NOT NULL
+              AND p.published_by IS NOT NULL{pager_food}
         ),
         engaged_users AS (
             SELECT DISTINCT email FROM draft_users
@@ -471,7 +500,7 @@ def build_engagement_kpi_query(
             WHERE UPPER(p.status) = 'PUBLISHED'
               AND p.published_at IS NOT NULL
               AND p.published_at BETWEEN :start_date AND :end_date
-              AND p.published_by IS NOT NULL
+              AND p.published_by IS NOT NULL{pager_food}
         ),
         ttp_by_role AS (
             SELECT
@@ -552,6 +581,7 @@ def build_adoption_market_query(
     start_date: datetime,
     end_date: datetime,
     markets: List[str],
+    is_food_user: bool = False,
 ) -> Tuple[str, Dict[str, Any]]:
     """
     Direct SQL query for Adoption market breakdown (/api/v1/dashboard/adoption).
@@ -559,8 +589,8 @@ def build_adoption_market_query(
     per market and role directly in SQL.
     user_details is filtered strictly by market (created_at is not used).
     """
-    placeholders, params = _build_market_in_clause(markets)
-    market_clause = f"\n            WHERE market IN ({placeholders})" if placeholders else ""
+    market_clause, params = _user_details_filter(markets, is_food_user)
+    pager_food = _pager_food_clause(is_food_user, params)
     params["start_date"] = start_date
     params["end_date"] = end_date
 
@@ -580,7 +610,7 @@ def build_adoption_market_query(
             WHERE UPPER(p.status) = 'PUBLISHED'
               AND p.published_at IS NOT NULL
               AND p.published_at BETWEEN :start_date AND :end_date
-              AND p.published_by IS NOT NULL
+              AND p.published_by IS NOT NULL{pager_food}
         ),
         user_mkt_role AS (
             SELECT
@@ -622,6 +652,7 @@ def build_adoption_kpi_query(
     prev_start_date: datetime,
     prev_end_date: datetime,
     markets: List[str],
+    is_food_user: bool = False,
 ) -> Tuple[str, Dict[str, Any]]:
     """
     Direct SQL query for Adoption KPI Summary (/api/v1/dashboard/adoption).
@@ -629,8 +660,8 @@ def build_adoption_kpi_query(
     and total published pagers count directly in SQL for both role breakdown and '__TOTAL__'.
     user_details is filtered strictly by market (created_at is not used).
     """
-    placeholders, params = _build_market_in_clause(markets)
-    market_clause = f"\n            WHERE market IN ({placeholders})" if placeholders else ""
+    market_clause, params = _user_details_filter(markets, is_food_user)
+    pager_food = _pager_food_clause(is_food_user, params)
     params["start_date"] = start_date
     params["end_date"] = end_date
     params["prev_start_date"] = prev_start_date
@@ -652,7 +683,7 @@ def build_adoption_kpi_query(
             WHERE UPPER(p.status) = 'PUBLISHED'
               AND p.published_at IS NOT NULL
               AND p.published_at BETWEEN :start_date AND :end_date
-              AND p.published_by IS NOT NULL
+              AND p.published_by IS NOT NULL{pager_food}
               AND UPPER(u.role) IN ('CSP', 'CBD')
             GROUP BY u.role
         ),
@@ -665,7 +696,7 @@ def build_adoption_kpi_query(
             WHERE UPPER(p.status) = 'PUBLISHED'
               AND p.published_at IS NOT NULL
               AND p.published_at BETWEEN :prev_start_date AND :prev_end_date
-              AND p.published_by IS NOT NULL
+              AND p.published_by IS NOT NULL{pager_food}
               AND UPPER(u.role) IN ('CSP', 'CBD')
             GROUP BY u.role
         ),
@@ -678,7 +709,7 @@ def build_adoption_kpi_query(
             WHERE UPPER(p.status) = 'PUBLISHED'
               AND p.published_at IS NOT NULL
               AND p.published_at BETWEEN :start_date AND :end_date
-              AND p.published_by IS NOT NULL
+              AND p.published_by IS NOT NULL{pager_food}
               AND UPPER(u.role) IN ('CSP', 'CBD')
             GROUP BY u.role
         ),
@@ -690,7 +721,7 @@ def build_adoption_kpi_query(
             INNER JOIN prov_users u ON LOWER(p.created_by) = u.email
             WHERE UPPER(p.status) = 'DRAFT'
               AND (p.created_at <= :end_date OR p.created_at IS NULL)
-              AND UPPER(u.role) IN ('CSP', 'CBD')
+              AND UPPER(u.role) IN ('CSP', 'CBD'){pager_food}
             GROUP BY u.role
         ),
         all_roles AS (
@@ -764,7 +795,7 @@ def build_adoption_kpi_query(
             WHERE UPPER(p.status) = 'PUBLISHED'
               AND p.published_at IS NOT NULL
               AND p.published_at BETWEEN :start_date AND :end_date
-              AND p.published_by IS NOT NULL
+              AND p.published_by IS NOT NULL{pager_food}
               AND UPPER(u.role) IN ('CSP', 'CBD')
         ) c_tot
         CROSS JOIN (
@@ -774,7 +805,7 @@ def build_adoption_kpi_query(
             WHERE UPPER(p.status) = 'PUBLISHED'
               AND p.published_at IS NOT NULL
               AND p.published_at BETWEEN :prev_start_date AND :prev_end_date
-              AND p.published_by IS NOT NULL
+              AND p.published_by IS NOT NULL{pager_food}
               AND UPPER(u.role) IN ('CSP', 'CBD')
         ) p_tot
         CROSS JOIN (
@@ -791,7 +822,7 @@ def build_adoption_kpi_query(
                 WHERE UPPER(p.status) = 'PUBLISHED'
                   AND p.published_at IS NOT NULL
                   AND p.published_at BETWEEN :start_date AND :end_date
-                  AND p.published_by IS NOT NULL
+                  AND p.published_by IS NOT NULL{pager_food}
                   AND UPPER(u.role) IN ('CSP', 'CBD')
             ) pc
             CROSS JOIN (
@@ -800,7 +831,7 @@ def build_adoption_kpi_query(
                 INNER JOIN prov_users u ON LOWER(p.created_by) = u.email
                 WHERE UPPER(p.status) = 'DRAFT'
                   AND (p.created_at <= :end_date OR p.created_at IS NULL)
-                  AND UPPER(u.role) IN ('CSP', 'CBD')
+                  AND UPPER(u.role) IN ('CSP', 'CBD'){pager_food}
             ) dc
         ) d_tot
         CROSS JOIN (
@@ -810,7 +841,7 @@ def build_adoption_kpi_query(
             WHERE UPPER(p.status) = 'PUBLISHED'
               AND p.published_at IS NOT NULL
               AND p.published_at BETWEEN :start_date AND :end_date
-              AND p.published_by IS NOT NULL
+              AND p.published_by IS NOT NULL{pager_food}
               AND UPPER(u.role) IN ('CSP', 'CBD')
         ) pb_tot
     """

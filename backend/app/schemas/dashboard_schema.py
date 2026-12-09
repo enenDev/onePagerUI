@@ -31,7 +31,8 @@ class DashboardFilterRequest(BaseModel):
     )
     current: DateRange = Field(..., description="Current reporting period")
     previous: DateRange = Field(..., description="Previous comparison period")
-    # Sent from the login food_user role. Not used to filter yet.
+    # Login food_user flag. True counts food users and Foods one-pagers.
+    # False counts non-food users and every one-pager, including Foods.
     is_food_user: bool = False
 
     @field_validator("markets")

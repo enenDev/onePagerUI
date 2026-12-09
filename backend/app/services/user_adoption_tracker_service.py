@@ -47,7 +47,7 @@ class UserAdoptionTrackerService:
         c_start, c_end = self.parse_date_range(payload.current)
         repo = user_adoption_tracker_repository
         return await run_in_threadpool(
-            repo.get_funnel_metrics, db, c_start, c_end, payload.markets
+            repo.get_funnel_metrics, db, c_start, c_end, payload.markets, payload.is_food_user
         )
 
     async def get_onboarding(self, db: Session, payload: DashboardFilterRequest) -> OnboardingResponse:
@@ -55,14 +55,21 @@ class UserAdoptionTrackerService:
         p_start, p_end = self.parse_date_range(payload.previous)
         repo = user_adoption_tracker_repository
         return await run_in_threadpool(
-            repo.get_onboarding_metrics, db, c_start, c_end, p_start, p_end, payload.markets
+            repo.get_onboarding_metrics,
+            db,
+            c_start,
+            c_end,
+            p_start,
+            p_end,
+            payload.markets,
+            payload.is_food_user,
         )
 
     async def get_engagement(self, db: Session, payload: DashboardFilterRequest) -> EngagementResponse:
         c_start, c_end = self.parse_date_range(payload.current)
         repo = user_adoption_tracker_repository
         return await run_in_threadpool(
-            repo.get_engagement_metrics, db, c_start, c_end, payload.markets
+            repo.get_engagement_metrics, db, c_start, c_end, payload.markets, payload.is_food_user
         )
 
     async def get_adoption(self, db: Session, payload: DashboardFilterRequest) -> AdoptionResponse:
@@ -70,7 +77,14 @@ class UserAdoptionTrackerService:
         p_start, p_end = self.parse_date_range(payload.previous)
         repo = user_adoption_tracker_repository
         return await run_in_threadpool(
-            repo.get_adoption_metrics, db, c_start, c_end, p_start, p_end, payload.markets
+            repo.get_adoption_metrics,
+            db,
+            c_start,
+            c_end,
+            p_start,
+            p_end,
+            payload.markets,
+            payload.is_food_user,
         )
 
 

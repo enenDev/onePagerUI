@@ -49,12 +49,13 @@ class UserAdoptionTrackerRepository:
         start: datetime,
         end: datetime,
         markets: List[str],
+        is_food_user: bool = False,
     ) -> FunnelResponse:
         """
         API 1: Adoption Funnel
         Executes single direct SQL query with all rate calculations performed in SQL.
         """
-        sql, params = build_funnel_direct_query(start, end, markets)
+        sql, params = build_funnel_direct_query(start, end, markets, is_food_user)
         rows = self._execute_sql(db, "Funnel Direct KPI", sql, params)
 
         total_prov = 0
@@ -95,15 +96,18 @@ class UserAdoptionTrackerRepository:
         prev_start: datetime,
         prev_end: datetime,
         markets: List[str],
+        is_food_user: bool = False,
     ) -> OnboardingResponse:
         """
         API 2: Onboarding Section
         Executes direct market breakdown and KPI summary queries with all calculations in SQL.
         """
-        mkt_sql, mkt_params = build_onboarding_market_query(start, end, markets)
+        mkt_sql, mkt_params = build_onboarding_market_query(start, end, markets, is_food_user)
         mkt_rows = self._execute_sql(db, "Onboarding Market Breakdown", mkt_sql, mkt_params)
 
-        kpi_sql, kpi_params = build_onboarding_kpi_query(start, end, prev_start, prev_end, markets)
+        kpi_sql, kpi_params = build_onboarding_kpi_query(
+            start, end, prev_start, prev_end, markets, is_food_user
+        )
         kpi_rows = self._execute_sql(db, "Onboarding KPI Summary", kpi_sql, kpi_params)
 
         # Process market breakdown
@@ -160,15 +164,16 @@ class UserAdoptionTrackerRepository:
         start: datetime,
         end: datetime,
         markets: List[str],
+        is_food_user: bool = False,
     ) -> EngagementResponse:
         """
         API 3: Engagement Section
         Executes direct market breakdown and KPI summary queries with all calculations in SQL.
         """
-        mkt_sql, mkt_params = build_engagement_market_query(start, end, markets)
+        mkt_sql, mkt_params = build_engagement_market_query(start, end, markets, is_food_user)
         mkt_rows = self._execute_sql(db, "Engagement Market Breakdown", mkt_sql, mkt_params)
 
-        kpi_sql, kpi_params = build_engagement_kpi_query(start, end, markets)
+        kpi_sql, kpi_params = build_engagement_kpi_query(start, end, markets, is_food_user)
         kpi_rows = self._execute_sql(db, "Engagement KPI Summary", kpi_sql, kpi_params)
 
         # Process market breakdown
@@ -227,15 +232,18 @@ class UserAdoptionTrackerRepository:
         prev_start: datetime,
         prev_end: datetime,
         markets: List[str],
+        is_food_user: bool = False,
     ) -> AdoptionResponse:
         """
         API 4: Adoption Section
         Executes direct market breakdown and KPI summary queries with all calculations in SQL.
         """
-        mkt_sql, mkt_params = build_adoption_market_query(start, end, markets)
+        mkt_sql, mkt_params = build_adoption_market_query(start, end, markets, is_food_user)
         mkt_rows = self._execute_sql(db, "Adoption Market Breakdown", mkt_sql, mkt_params)
 
-        kpi_sql, kpi_params = build_adoption_kpi_query(start, end, prev_start, prev_end, markets)
+        kpi_sql, kpi_params = build_adoption_kpi_query(
+            start, end, prev_start, prev_end, markets, is_food_user
+        )
         kpi_rows = self._execute_sql(db, "Adoption KPI Summary", kpi_sql, kpi_params)
 
         # Process market breakdown
