@@ -2107,8 +2107,8 @@ def test_api_user_details_csv_upsert(client):
     # First upload: Insert 2 users
     csv_content_1 = (
         "email_id,role,market\n"
-        "alice@example.com,Admin,India\n"
-        "bob@example.com,Viewer,USA\n"
+        "alice@example.com,CSP,India\n"
+        "bob@example.com,CBD,USA\n"
     )
     resp = client.post(
         "/api/v1/user-tracking/user-details/upload-csv",
@@ -2123,8 +2123,8 @@ def test_api_user_details_csv_upsert(client):
     # Second upload: Update alice (new role & market) and Insert charlie
     csv_content_2 = (
         "email_id,role,market\n"
-        "alice@example.com,SuperAdmin,Global\n"
-        "charlie@example.com,Editor,UK\n"
+        "alice@example.com,General,Global\n"
+        "charlie@example.com,CSP,UK\n"
     )
     resp2 = client.post(
         "/api/v1/user-tracking/user-details/upload-csv",
@@ -2138,8 +2138,60 @@ def test_api_user_details_csv_upsert(client):
 
     # Check alice was updated
     alice_record = next(u for u in data2["users"] if u["email"] == "alice@example.com")
-    assert alice_record["role"] == "SuperAdmin"
+    assert alice_record["role"] == "General"
     assert alice_record["market"] == "Global"
+
+
+def test_user_upload_stores_food_flag_beside_role(client):
+    """The food flag is its own column. Role stays CSP, CBD, or General."""
+    csv_content = (
+        "email_id,role,market,is_food_user\n"
+        "food.csp@example.com,CSP,US,yes\n"
+        "other.cbd@example.com,CBD,US,no\n"
+        "bad.role@example.com,FOOD_USER,US,yes\n"
+        "bad.flag@example.com,General,US,maybe\n"
+    )
+    resp = client.post(
+        "/api/v1/user-tracking/user-details/upload-csv",
+        files={"file": ("users.csv", csv_content.encode("utf-8"), "text/csv")},
+    )
+    assert resp.status_code == 200
+    data = resp.json()
+    by_email = {user["email"]: user for user in data["users"]}
+    assert set(by_email) == {"food.csp@example.com", "other.cbd@example.com"}
+    assert by_email["food.csp@example.com"]["role"] == "CSP"
+    assert by_email["food.csp@example.com"]["is_food_user"] is True
+    assert by_email["other.cbd@example.com"]["role"] == "CBD"
+    assert by_email["other.cbd@example.com"]["is_food_user"] is False
+
+    # A later file without the food column must not clear the stored flag.
+    role_only = (
+        "email_id,role,market\n"
+        "food.csp@example.com,CSP,Turkey\n"
+    )
+    kept = client.post(
+        "/api/v1/user-tracking/user-details/upload-csv",
+        files={"file": ("role-only.csv", role_only.encode("utf-8"), "text/csv")},
+    )
+    assert kept.status_code == 200
+    kept_user = kept.json()["users"][0]
+    assert kept_user["market"] == "Turkey"
+    assert kept_user["role"] == "CSP"
+    assert kept_user["is_food_user"] is True
+
+    cleared = client.post(
+        "/api/v1/user-tracking/user-details/upload-csv",
+        files={
+            "file": (
+                "clear.csv",
+                "email_id,role,market,food\nfood.csp@example.com,CSP,US,non-food\n".encode("utf-8"),
+                "text/csv",
+            )
+        },
+    )
+    assert cleared.status_code == 200
+    assert cleared.json()["users"][0]["is_food_user"] is False
+    assert cleared.json()["users"][0]["role"] == "CSP"
 
 
 def test_api_get_user_details(client):
@@ -2147,7 +2199,7 @@ def test_api_get_user_details(client):
     # Seed user via CSV upload
     csv_content = (
         "email_id,role,market\n"
-        "clara@example.com,Country Manager,Germany\n"
+        "clara@example.com,General,Germany\n"
     )
     upload_resp = client.post(
         "/api/v1/user-tracking/user-details/upload-csv",
@@ -2160,7 +2212,7 @@ def test_api_get_user_details(client):
     assert resp.status_code == 200
     data = resp.json()
     assert data["email"] == "clara@example.com"
-    assert data["role"] == "Country Manager"
+    assert data["role"] == "General"
     assert data["market"] == "Germany"
     assert data["created_at"] is not None
     assert data["last_updated_at"] is not None

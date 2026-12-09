@@ -48,6 +48,7 @@ class UserDetailsOut(BaseModel):
     email: str
     role: Optional[str] = None
     market: Optional[str] = None
+    is_food_user: bool = False
     created_at: Optional[datetime] = None
     last_updated_at: Optional[datetime] = None
 

@@ -30,8 +30,29 @@ ROLE_PRECEDENCE: Dict[str, int] = {
     "General": 3,
 }
 
+FOOD_TRUE_VALUES = {"true", "yes", "y", "1", "food"}
+FOOD_FALSE_VALUES = {"false", "no", "n", "0", "non-food", "nonfood", "non_food"}
+
 
 class UserTrackingService:
+
+    @staticmethod
+    def parse_food_flag(raw_value: Any) -> Optional[bool]:
+        """Read a food or not cell. None means the column was not in the file.
+
+        A blank cell means not a food user. An unrecognised value is rejected
+        so it is not stored as false by mistake.
+        """
+        if raw_value is None:
+            return None
+        text = str(raw_value).strip().lower()
+        if not text:
+            return False
+        if text in FOOD_TRUE_VALUES:
+            return True
+        if text in FOOD_FALSE_VALUES:
+            return False
+        raise ValueError(text)
 
     @staticmethod
     def normalize_user_records(raw_rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
@@ -56,14 +77,26 @@ class UserTrackingService:
             if role_upper not in VALID_ROLES:
                 continue
 
+            has_food_flag = "is_food_user" in row
+            if has_food_flag:
+                try:
+                    food_flag = UserTrackingService.parse_food_flag(row.get("is_food_user"))
+                except ValueError:
+                    continue
+            else:
+                food_flag = None
+
             canonical_role = VALID_ROLES[role_upper]
+            record = {
+                "email": email,
+                "role": canonical_role,
+                "market": market,
+            }
+            if food_flag is not None:
+                record["is_food_user"] = food_flag
 
             if email not in valid_records:
-                valid_records[email] = {
-                    "email": email,
-                    "role": canonical_role,
-                    "market": market,
-                }
+                valid_records[email] = record
             else:
                 existing_role = valid_records[email]["role"]
                 existing_prio = ROLE_PRECEDENCE.get(existing_role, 999)
@@ -73,9 +106,13 @@ class UserTrackingService:
                     # Higher privilege role wins (CSP > CBD > General)
                     valid_records[email]["role"] = canonical_role
                     valid_records[email]["market"] = market
+                    if "is_food_user" in record:
+                        valid_records[email]["is_food_user"] = record["is_food_user"]
                 elif new_prio == existing_prio:
                     # Same role priority, later row updates market
                     valid_records[email]["market"] = market
+                    if "is_food_user" in record:
+                        valid_records[email]["is_food_user"] = record["is_food_user"]
 
         return list(valid_records.values())
 
@@ -127,9 +164,12 @@ class UserTrackingService:
         - email_id (or email)
         - role
         - market
+        - is_food_user (optional; also food_user, food, or food_or_not)
         Performs normalization, validation, and role-precedence deduplication before UPSERT:
         - Removes rows with empty email, role, or market.
-        - Validates role is strictly CSP, CBD, or General.
+        - Validates role is strictly CSP, CBD, or General. Food is never stored in role.
+        - Reads food or not into is_food_user when that column is present.
+        - A file without the food column does not change an existing food flag.
         - Converts email addresses to lowercase.
         - Resolves duplicates by selecting highest privilege role (CSP > CBD > General).
         - Performs an UPSERT into user_details.
@@ -175,6 +215,14 @@ class UserTrackingService:
                 header_map["role"] = raw_header
             elif cleaned in ("market", "user_market", "region"):
                 header_map["market"] = raw_header
+            elif cleaned in (
+                "is_food_user",
+                "food_user",
+                "is_food",
+                "food",
+                "food_or_not",
+            ):
+                header_map["is_food_user"] = raw_header
 
         if "email" not in header_map:
             raise HTTPException(
@@ -182,13 +230,17 @@ class UserTrackingService:
                 detail="CSV must contain an 'email_id' or 'email' column.",
             )
 
+        has_food_column = "is_food_user" in header_map
         raw_rows = []
         for row in csv_reader:
-            raw_rows.append({
+            parsed = {
                 "email": row.get(header_map["email"]) if "email" in header_map else None,
                 "role": row.get(header_map["role"]) if "role" in header_map else None,
                 "market": row.get(header_map["market"]) if "market" in header_map else None,
-            })
+            }
+            if has_food_column:
+                parsed["is_food_user"] = row.get(header_map["is_food_user"])
+            raw_rows.append(parsed)
 
         # Apply normalization, validation, and role-precedence deduplication
         rows_to_process = self.normalize_user_records(raw_rows)

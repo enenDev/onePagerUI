@@ -84,7 +84,7 @@ class UserTrackingRepository:
 
         Parameters:
         - db: SQLAlchemy Session
-        - rows: list of dicts with 'email', 'role', 'market'
+        - rows: list of dicts with 'email', 'role', 'market', and optional 'is_food_user'
         - chunk_size: batch size for IN queries and DML statements
 
         Returns:
@@ -107,20 +107,26 @@ class UserTrackingRepository:
                     unique_rows[email]["role"] = new_role
                     if r.get("market") is not None:
                         unique_rows[email]["market"] = r["market"]
+                    if "is_food_user" in r:
+                        unique_rows[email]["is_food_user"] = bool(r["is_food_user"])
                 elif new_prio == exist_prio:
                     if r.get("role") is not None:
                         unique_rows[email]["role"] = r["role"]
                     if r.get("market") is not None:
                         unique_rows[email]["market"] = r["market"]
+                    if "is_food_user" in r:
+                        unique_rows[email]["is_food_user"] = bool(r["is_food_user"])
             else:
                 unique_rows[email] = {
                     "email": email,
                     "role": r.get("role"),
                     "market": r.get("market"),
                 }
+                if "is_food_user" in r:
+                    unique_rows[email]["is_food_user"] = bool(r["is_food_user"])
 
         all_emails = list(unique_rows.keys())
-        existing_map: Dict[str, Tuple[Optional[str], Optional[str], Optional[datetime]]] = {}
+        existing_map: Dict[str, Tuple[Optional[str], Optional[str], Optional[datetime], bool]] = {}
 
         # 1. Fetch existing users in chunks
         for i in range(0, len(all_emails), chunk_size):
@@ -131,10 +137,11 @@ class UserTrackingRepository:
                     UserDetails.role,
                     UserDetails.market,
                     UserDetails.created_at,
+                    UserDetails.is_food_user,
                 ).where(UserDetails.email.in_(chunk))
             ).all()
             for row in results:
-                existing_map[row[0]] = (row[1], row[2], row[3])
+                existing_map[row[0]] = (row[1], row[2], row[3], row[4])
 
         now = utcnow()
         to_insert: List[Dict[str, Any]] = []
@@ -146,29 +153,36 @@ class UserTrackingRepository:
             new_role = user_data["role"]
             new_market = user_data["market"]
 
+            food_flag = user_data.get("is_food_user") if "is_food_user" in user_data else None
+
             if email in existing_map:
-                old_role, old_market, old_created_at = existing_map[email]
+                old_role, old_market, old_created_at, old_food = existing_map[email]
                 final_role = new_role if new_role is not None else old_role
                 final_market = new_market if new_market is not None else old_market
+                final_food = bool(food_flag) if food_flag is not None else bool(old_food)
 
                 to_update.append({
                     "email": email,
                     "role": final_role,
                     "market": final_market,
+                    "is_food_user": final_food,
                     "last_updated_at": now,
                 })
                 processed_records.append({
                     "email": email,
                     "role": final_role,
                     "market": final_market,
+                    "is_food_user": final_food,
                     "created_at": old_created_at,
                     "last_updated_at": now,
                 })
             else:
+                final_food = bool(food_flag) if food_flag is not None else False
                 to_insert.append({
                     "email": email,
                     "role": new_role,
                     "market": new_market,
+                    "is_food_user": final_food,
                     "created_at": now,
                     "last_updated_at": now,
                 })
@@ -176,6 +190,7 @@ class UserTrackingRepository:
                     "email": email,
                     "role": new_role,
                     "market": new_market,
+                    "is_food_user": final_food,
                     "created_at": now,
                     "last_updated_at": now,
                 })
