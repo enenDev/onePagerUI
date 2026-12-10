@@ -1,5 +1,6 @@
 import { Navigate } from "react-router-dom";
 
+import { RouteErrorPage } from "../components/common/AppErrorBoundary";
 import { RequireAnalyst } from "../components/auth/RequireAnalyst";
 import { RequireAuth } from "../components/auth/RequireAuth";
 import { RequireOnePagerAccess } from "../components/auth/RequireOnePagerAccess";
@@ -19,6 +20,7 @@ import MainLayout from "../layouts/MainLayout";
 const routes = [
   {
     path: "/",
+    errorElement: <RouteErrorPage />,
     children: [
       {
         index: true,
