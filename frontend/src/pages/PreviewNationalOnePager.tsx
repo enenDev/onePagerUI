@@ -202,13 +202,12 @@ export function PreviewNationalOnePager() {
           }
           onExport={
             published
-              ? () => {
-                  void exportOnePagerPpt({
+              ? () =>
+                  exportOnePagerPpt({
                     pagerType: "national",
                     payload,
                     pagerId: recordId ?? undefined,
-                  });
-                }
+                  })
               : undefined
           }
           onArchive={

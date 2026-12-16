@@ -281,13 +281,13 @@ export function TrackOnePager() {
             canDelete={isOwner}
             onEdit={() => goEdit(false)}
             onCreateCopy={() => goEdit(true)}
-            onExport={() => {
-              void exportOnePagerPpt({
+            onExport={() =>
+              exportOnePagerPpt({
                 pagerType: record.pager_type,
                 payload: record.payload,
                 pagerId: record.id,
-              });
-            }}
+              })
+            }
             onArchive={() => {
               setArchiveError(null);
               setArchiveOpen(true);

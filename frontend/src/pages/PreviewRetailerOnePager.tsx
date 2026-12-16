@@ -203,13 +203,12 @@ export function PreviewRetailerOnePager() {
           }
           onExport={
             published
-              ? () => {
-                  void exportOnePagerPpt({
+              ? () =>
+                  exportOnePagerPpt({
                     pagerType: "retailer",
                     payload,
                     pagerId: recordId ?? undefined,
-                  });
-                }
+                  })
               : undefined
           }
           onArchive={

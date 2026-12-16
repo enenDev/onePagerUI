@@ -226,13 +226,12 @@ export function ViewOnePager() {
             onExport={
               record.list_status === "DRAFT"
                 ? undefined
-                : () => {
-                    void exportOnePagerPpt({
+                : () =>
+                    exportOnePagerPpt({
                       pagerType: record.pager_type,
                       payload: record.payload,
                       pagerId: record.id,
-                    });
-                  }
+                    })
             }
             onArchive={
               record.list_status === "PUBLISHED"

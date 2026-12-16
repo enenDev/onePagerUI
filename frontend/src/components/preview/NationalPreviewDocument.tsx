@@ -1,7 +1,9 @@
+import { useState } from "react";
 import {
   Archive,
   Copy,
   Info,
+  Loader2,
   MoreVertical,
   Pencil,
   RotateCcw,
@@ -69,7 +71,7 @@ type NationalPreviewDocumentProps = {
   /** Opens /track/:id. Omit on drafts, archive, and pre-publish preview. */
   onTrack?: () => void;
   /** Downloads the one-slide PPT. Omit on drafts and pre-publish preview. */
-  onExport?: () => void;
+  onExport?: () => void | Promise<void>;
   /** Opens delete confirm; only called when canDelete is true. */
   onDelete?: () => void;
   /** Opens archive confirm (published). Owner-gated via canEdit. */
@@ -132,6 +134,22 @@ export function NationalPreviewDocument({
   const showArchive = canModify && status === "PUBLISHED" && Boolean(onArchive);
   const showRestore = canModify && status === "ARCHIVED" && Boolean(onRestore);
   const showEdit = canModify && (status === "PUBLISHED" || status === "DRAFT");
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
+
+  const handleExport = async () => {
+    if (!onExport || exporting) return;
+    setExportError(null);
+    setExporting(true);
+    try {
+      await onExport();
+    } catch (error) {
+      console.error(error);
+      setExportError("Could not download the PowerPoint.");
+    } finally {
+      setExporting(false);
+    }
+  };
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col-reverse gap-4 wide:flex-row wide:items-start wide:justify-between wide:gap-6">
@@ -160,7 +178,21 @@ export function NationalPreviewDocument({
         </div>
 
         <div className="flex w-full shrink-0 flex-wrap items-center gap-x-3 gap-y-1 text-left land:flex-nowrap land:flex-row-reverse land:justify-start land:text-right wide:w-auto wide:flex-col wide:flex-nowrap wide:items-end wide:gap-1 wide:text-right">
-          <div className="order-2 ml-auto sm:order-none sm:ml-0">
+          <div className="order-2 ml-auto flex flex-col items-end gap-1 sm:order-none sm:ml-0">
+          <div className="flex items-center gap-2">
+          {exporting ? (
+            <p
+              role="status"
+              aria-live="polite"
+              className="inline-flex items-center gap-1.5 text-sm text-muted-foreground"
+            >
+              <Loader2
+                className="size-4 animate-spin text-primary"
+                aria-hidden
+              />
+              Exporting…
+            </p>
+          ) : null}
           {moreOptionsEnabled ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -189,10 +221,13 @@ export function NationalPreviewDocument({
                   <>
                     <DropdownMenuItem
                       className="cursor-pointer rounded-none px-3 py-2"
-                      onClick={onExport}
+                      disabled={exporting}
+                      onClick={() => {
+                        void handleExport();
+                      }}
                     >
                       <Share2 className="size-4" />
-                      Export
+                      {exporting ? "Exporting…" : "Export"}
                     </DropdownMenuItem>
                     <DropdownMenuSeparator className="m-0" />
                   </>
@@ -330,6 +365,12 @@ export function NationalPreviewDocument({
               <MoreVertical className="size-4" />
             </span>
           )}
+          </div>
+          {exportError ? (
+            <p className="max-w-56 text-right text-xs text-destructive">
+              {exportError}
+            </p>
+          ) : null}
           </div>
 
           <Badge
