@@ -54,6 +54,7 @@ export const Home = () => {
   const [createOpen, setCreateOpen] = useState(false);
   const [selectedPagerIds, setSelectedPagerIds] = useState<string[]>([]);
   const [exportingSelection, setExportingSelection] = useState(false);
+  const [zipError, setZipError] = useState<string | null>(null);
 
   const showCreate = canCreateAnyOnePager(currentUser.user_type);
   const showMyTab = canSeeMyOnePagersTab(currentUser.user_type);
@@ -147,12 +148,13 @@ export const Home = () => {
 
   // handler for clearing the one pager selections on tab change
   const handleStatusTabChange = (tab: StatusTab) => {
+    if (exportingSelection) return;
     setSelectedPagerIds([]);
     dispatch(setStatusTab(tab));
   };
 
   const toggleSelectedPager = (pagerId: string) => {
-    if (!showMultiExportControls) return;
+    if (!showMultiExportControls || exportingSelection) return;
 
     setSelectedPagerIds((current) => {
       if (current.includes(pagerId)) {
@@ -167,12 +169,14 @@ export const Home = () => {
 
   const handleBulkExport = async () => {
     if (bulkExportDisabled) return;
+    setZipError(null);
     setExportingSelection(true);
     try {
       await exportMultipleOnePagersAsZip(selectedPagerIds);
       setSelectedPagerIds([]);
     } catch (error) {
       console.error("Bulk export failed.", error);
+      setZipError("Could not prepare the ZIP.");
     } finally {
       setExportingSelection(false);
     }
@@ -187,8 +191,9 @@ export const Home = () => {
               key={tab.id}
               type="button"
               onClick={() => handleStatusTabChange(tab.id)}
+              disabled={exportingSelection}
               className={cn(
-                "min-w-0 flex-1 cursor-pointer rounded-full px-2.5 py-1.5 text-center text-sm font-medium transition-colors sm:flex-none sm:px-4",
+                "min-w-0 flex-1 cursor-pointer rounded-full px-2.5 py-1.5 text-center text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 sm:flex-none sm:px-4",
                 statusTab === tab.id
                   ? "bg-primary text-primary-foreground"
                   : "text-primary hover:bg-white/50",
@@ -211,9 +216,13 @@ export const Home = () => {
               {showMyTab && (
                 <button
                   type="button"
-                  onClick={() => dispatch(setScopeTab("my"))}
+                  onClick={() => {
+                    if (exportingSelection) return;
+                    dispatch(setScopeTab("my"));
+                  }}
+                  disabled={exportingSelection}
                   className={cn(
-                    "relative cursor-pointer pb-3 text-sm font-medium whitespace-nowrap transition-colors",
+                    "relative cursor-pointer pb-3 text-sm font-medium whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-60",
                     effectiveScope === "my"
                       ? "text-primary"
                       : "text-muted-foreground hover:text-foreground",
@@ -234,9 +243,13 @@ export const Home = () => {
               {showAllTab && (
                 <button
                   type="button"
-                  onClick={() => dispatch(setScopeTab("all"))}
+                  onClick={() => {
+                    if (exportingSelection) return;
+                    dispatch(setScopeTab("all"));
+                  }}
+                  disabled={exportingSelection}
                   className={cn(
-                    "relative cursor-pointer pb-3 text-sm font-medium whitespace-nowrap transition-colors",
+                    "relative cursor-pointer pb-3 text-sm font-medium whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-60",
                     effectiveScope === "all"
                       ? "text-primary"
                       : "text-muted-foreground hover:text-foreground",
@@ -313,6 +326,14 @@ export const Home = () => {
             </p>
           )}
 
+          {zipError ? (
+            <p className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+              {zipError}
+            </p>
+          ) : null}
+
+          <div className="relative">
+          <div inert={exportingSelection ? true : undefined}>
           {visibleItems.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-[80px] w-full gap-[24px]">
               {/* Stacked documents illustration */}
@@ -418,6 +439,13 @@ export const Home = () => {
               ))}
             </div>
           )}
+          </div>
+          {exportingSelection ? (
+            <div className="absolute inset-0 z-20 flex items-start justify-center bg-background/75 pt-16">
+              <Loading label="Preparing download…" className="py-4" />
+            </div>
+          ) : null}
+          </div>
         </>
       )}
 
