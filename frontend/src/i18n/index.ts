@@ -8,6 +8,7 @@ import trCommon from "@/locales/tr/common.json";
 
 // Fixed UI copy only. en is the source. nl covers the Netherlands and Belgian
 // Dutch. fr is Belgian French. tr is Turkish. Missing keys fall back to English.
+// The header title stays English. One-Pager and Retailer are translated everywhere else.
 void i18n.use(initReactI18next).init({
   resources: {
     en: { common: enCommon },

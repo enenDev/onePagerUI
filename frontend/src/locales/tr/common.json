@@ -1,1 +1,38 @@
-{}
+{
+  "home": {
+    "status": {
+      "active": "Aktif",
+      "drafts": "Taslaklar",
+      "archive": "Arşiv"
+    },
+    "filters": {
+      "market": "Pazar",
+      "channel": "Kanal",
+      "businessGroup": "İş grubu",
+      "retailer": "Perakendeci",
+      "category": "Kategori",
+      "campaign": "Kampanya",
+      "year": "Yıl",
+      "select": "Seç",
+      "filters": "Filtreler",
+      "filtersCount": "Filtreler ({{count}})",
+      "submit": "Gönder",
+      "clearAll": "Tümünü temizle",
+      "close": "Filtreleri kapat",
+      "marketRequired": "Bu filtreyi açmak için bir pazar seçin"
+    },
+    "scope": {
+      "my": "Benim",
+      "all": "Tümü",
+      "onePagers": "Tek sayfalar"
+    },
+    "export": "Dışa aktar ({{count}})",
+    "exporting": "Dışa aktarılıyor...",
+    "exportNone": "ZIP dosyası olarak dışa aktarmak için bir veya daha fazla tek sayfa seçin",
+    "exportTooMany": "ZIP dışa aktarımı için en fazla {{count}} tek sayfa seçin.",
+    "exportReady": "Seçili tek sayfaları ZIP dosyası olarak dışa aktar.",
+    "createNew": "Yeni oluştur",
+    "loading": "Tek sayfalar yükleniyor…",
+    "empty": "Seçilen filtre kombinasyonları için sonuç yok"
+  }
+}

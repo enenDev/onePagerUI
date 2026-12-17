@@ -1,1 +1,38 @@
-{}
+{
+  "home": {
+    "status": {
+      "active": "Actif",
+      "drafts": "Brouillons",
+      "archive": "Archive"
+    },
+    "filters": {
+      "market": "Marché",
+      "channel": "Canal",
+      "businessGroup": "Groupe d'activité",
+      "retailer": "Détaillant",
+      "category": "Catégorie",
+      "campaign": "Campagne",
+      "year": "Année",
+      "select": "Sélectionner",
+      "filters": "Filtres",
+      "filtersCount": "Filtres ({{count}})",
+      "submit": "Soumettre",
+      "clearAll": "Tout effacer",
+      "close": "Fermer les filtres",
+      "marketRequired": "Choisissez un marché pour activer ce filtre"
+    },
+    "scope": {
+      "my": "Mes",
+      "all": "Tous",
+      "onePagers": "Fiches synthétiques"
+    },
+    "export": "Exporter ({{count}})",
+    "exporting": "Exportation...",
+    "exportNone": "Sélectionnez une ou plusieurs fiches synthétiques pour les exporter dans un fichier ZIP",
+    "exportTooMany": "Veuillez sélectionner au maximum {{count}} fiches synthétiques pour l'export ZIP.",
+    "exportReady": "Exporter les fiches synthétiques sélectionnées dans un fichier ZIP.",
+    "createNew": "Créer",
+    "loading": "Chargement des fiches synthétiques…",
+    "empty": "Aucun résultat pour les combinaisons de filtres sélectionnées"
+  }
+}

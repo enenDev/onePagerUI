@@ -1,5 +1,6 @@
 import { Download, Plus } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { Loading } from "@/components/common/Loading";
 import { CreateOnePagerModal } from "@/components/landing/CreateOnePagerModal";
@@ -37,15 +38,16 @@ const STATUS_MAP = {
   archive: "ARCHIVED",
 } as const;
 
-const STATUS_TABS: { id: StatusTab; label: string }[] = [
-  { id: "active", label: "Active" },
-  { id: "drafts", label: "Drafts" },
-  { id: "archive", label: "Archive" },
+const STATUS_TABS: { id: StatusTab }[] = [
+  { id: "active" },
+  { id: "drafts" },
+  { id: "archive" },
 ];
 
 const MAX_MULTI_EXPORT_COUNT = 10;
 
 export const Home = () => {
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const { items, statusTab, scopeTab, listLoading, error } = useAppSelector(
     (state) => state.landing,
@@ -140,10 +142,10 @@ export const Home = () => {
   const exportTooltip = !showMultiExportControls
     ? undefined
     : selectedCount === 0
-      ? "Select one or more One-Pagers to export them as a ZIP file"
+      ? t("home.exportNone")
       : selectedCount > MAX_MULTI_EXPORT_COUNT
-        ? `Please select up to ${MAX_MULTI_EXPORT_COUNT} One-Pagers for ZIP export.`
-        : "Export selected One-Pagers as a ZIP file.";
+        ? t("home.exportTooMany", { count: MAX_MULTI_EXPORT_COUNT })
+        : t("home.exportReady");
 
   // handler for clearing the one pager selections on tab change
   const handleStatusTabChange = (tab: StatusTab) => {
@@ -194,7 +196,7 @@ export const Home = () => {
                   : "text-primary hover:bg-white/50",
               )}
             >
-              {tab.label}
+              {t(`home.status.${tab.id}`)}
             </button>
           ))}
         </div>
@@ -219,9 +221,9 @@ export const Home = () => {
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >
-                  My
-                  <span className="hidden sm:inline"> One-Pagers</span>
-                  <span className="sr-only sm:hidden"> One-Pagers</span>
+                  {t("home.scope.my")}
+                  <span className="hidden sm:inline"> {t("home.scope.onePagers")}</span>
+                  <span className="sr-only sm:hidden"> {t("home.scope.onePagers")}</span>
                   <span className="ml-2 inline-flex size-5 items-center justify-center rounded-full bg-brand-soft text-xs text-primary">
                     {myCount}
                   </span>
@@ -242,9 +244,9 @@ export const Home = () => {
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >
-                  All
-                  <span className="hidden sm:inline"> One-Pagers</span>
-                  <span className="sr-only sm:hidden"> One-Pagers</span>
+                  {t("home.scope.all")}
+                  <span className="hidden sm:inline"> {t("home.scope.onePagers")}</span>
+                  <span className="sr-only sm:hidden"> {t("home.scope.onePagers")}</span>
                   <span className="ml-2 inline-flex size-5 items-center justify-center rounded-full bg-brand-soft text-xs text-primary">
                     {allCount}
                   </span>
@@ -269,8 +271,8 @@ export const Home = () => {
                         <Download className="size-4 sm:hidden" aria-hidden />
                         <span className="max-sm:sr-only">
                           {exportingSelection
-                            ? "Exporting..."
-                            : `Export (${exportCountLabel})`}
+                            ? t("home.exporting")
+                            : t("home.export", { count: exportCountLabel })}
                         </span>
                         <span
                           aria-hidden
@@ -294,7 +296,7 @@ export const Home = () => {
                   className="h-9 w-9 shrink-0 cursor-pointer rounded-lg bg-primary px-0 text-primary-foreground shadow-md sm:w-auto sm:px-4 sm:shadow-none"
                 >
                   <Plus className="size-4" />
-                  <span className="max-sm:sr-only">Create New</span>
+                  <span className="max-sm:sr-only">{t("home.createNew")}</span>
                 </Button>
               )}
             </div>
@@ -303,7 +305,7 @@ export const Home = () => {
       </div>
 
       {listLoading ? (
-        <Loading label="Loading one-pagers…" />
+        <Loading label={t("home.loading")} />
       ) : (
         <>
 
@@ -398,7 +400,7 @@ export const Home = () => {
               </svg>
 
               <p className="font-bold text-[#262626] text-[15px] text-center tracking-[0.1px]">
-                No Results for the selected filter combinations
+                {t("home.empty")}
               </p>
             </div>
           ) : (

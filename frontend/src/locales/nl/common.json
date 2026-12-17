@@ -1,1 +1,38 @@
-{}
+{
+  "home": {
+    "status": {
+      "active": "Actief",
+      "drafts": "Concepten",
+      "archive": "Archief"
+    },
+    "filters": {
+      "market": "Markt",
+      "channel": "Kanaal",
+      "businessGroup": "Bedrijfsgroep",
+      "retailer": "Detailhandelaar",
+      "category": "Categorie",
+      "campaign": "Campagne",
+      "year": "Jaar",
+      "select": "Selecteer",
+      "filters": "Filters",
+      "filtersCount": "Filters ({{count}})",
+      "submit": "Indienen",
+      "clearAll": "Alles wissen",
+      "close": "Filters sluiten",
+      "marketRequired": "Kies een markt om dit filter te gebruiken"
+    },
+    "scope": {
+      "my": "Mijn",
+      "all": "Alle",
+      "onePagers": "Eénpagina's"
+    },
+    "export": "Exporteren ({{count}})",
+    "exporting": "Exporteren...",
+    "exportNone": "Selecteer een of meer éénpagina's om ze als ZIP-bestand te exporteren",
+    "exportTooMany": "Selecteer maximaal {{count}} éénpagina's voor ZIP-export.",
+    "exportReady": "Exporteer de geselecteerde éénpagina's als een ZIP-bestand.",
+    "createNew": "Nieuw maken",
+    "loading": "Eénpagina's laden…",
+    "empty": "Geen resultaten voor de geselecteerde filtercombinaties"
+  }
+}

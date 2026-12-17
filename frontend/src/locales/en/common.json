@@ -1,1 +1,38 @@
-{}
+{
+  "home": {
+    "status": {
+      "active": "Active",
+      "drafts": "Drafts",
+      "archive": "Archive"
+    },
+    "filters": {
+      "market": "Market",
+      "channel": "Channel",
+      "businessGroup": "Business Group",
+      "retailer": "Retailer",
+      "category": "Category",
+      "campaign": "Campaign",
+      "year": "Year",
+      "select": "Select",
+      "filters": "Filters",
+      "filtersCount": "Filters ({{count}})",
+      "submit": "Submit",
+      "clearAll": "Clear all",
+      "close": "Close filters",
+      "marketRequired": "Please choose a Market to enable this filter"
+    },
+    "scope": {
+      "my": "My",
+      "all": "All",
+      "onePagers": "One-Pagers"
+    },
+    "export": "Export ({{count}})",
+    "exporting": "Exporting...",
+    "exportNone": "Select one or more One-Pagers to export them as a ZIP file",
+    "exportTooMany": "Please select up to {{count}} One-Pagers for ZIP export.",
+    "exportReady": "Export selected One-Pagers as a ZIP file.",
+    "createNew": "Create New",
+    "loading": "Loading one-pagers…",
+    "empty": "No Results for the selected filter combinations"
+  }
+}

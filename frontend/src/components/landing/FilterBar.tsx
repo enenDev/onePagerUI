@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Filter, X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -31,16 +32,23 @@ import { createEmptyFilters } from "@/types/onePager";
 /** `independent: true` → not gated by Market selection (e.g. Year). */
 const FILTER_FIELDS: {
   key: FilterKey;
-  label: string;
+  labelKey:
+    | "home.filters.market"
+    | "home.filters.channel"
+    | "home.filters.businessGroup"
+    | "home.filters.retailer"
+    | "home.filters.category"
+    | "home.filters.campaign"
+    | "home.filters.year";
   independent?: boolean;
 }[] = [
-  { key: "market", label: "Market" },
-  { key: "channel", label: "Channel" },
-  { key: "business_group", label: "Business Group" },
-  { key: "retailer", label: "Retailer" },
-  { key: "category", label: "Category" },
-  { key: "campaign", label: "Campaign" },
-  { key: "year", label: "Year", independent: true },
+  { key: "market", labelKey: "home.filters.market" },
+  { key: "channel", labelKey: "home.filters.channel" },
+  { key: "business_group", labelKey: "home.filters.businessGroup" },
+  { key: "retailer", labelKey: "home.filters.retailer" },
+  { key: "category", labelKey: "home.filters.category" },
+  { key: "campaign", labelKey: "home.filters.campaign" },
+  { key: "year", labelKey: "home.filters.year", independent: true },
 ];
 
 const YEAR_OPTIONS = getYearOptions();
@@ -50,7 +58,9 @@ function FilterControl({
 }: {
   field: (typeof FILTER_FIELDS)[number];
 }) {
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
+  const label = t(field.labelKey);
   const { metadata, filters, metadataLoading } = useAppSelector(
     (state) => state.landing,
   );
@@ -69,7 +79,7 @@ function FilterControl({
   return (
     <div className="min-w-0 space-y-1">
       <Label className="text-xs font-medium text-foreground">
-        {field.label}
+        {label}
       </Label>
       <MarketRequiredTooltip
         show={
@@ -79,8 +89,8 @@ function FilterControl({
         }
       >
         <SearchableMultiSelect
-          label={field.label}
-          placeholder="Select"
+          label={label}
+          placeholder={t("home.filters.select")}
           options={options}
           selected={selected}
           disabled={disabled}
@@ -118,6 +128,7 @@ export function FilterBar() {
   const dispatch = useAppDispatch();
   const { filters, listLoading } = useAppSelector((state) => state.landing);
 
+  const { t } = useTranslation();
   const [sheetOpen, setSheetOpen] = useState(false);
   // Count only filters already sent to the list. Picking values updates the
   // dropdowns immediately, and the badge waits for Submit or Clear all.
@@ -201,13 +212,17 @@ export function FilterBar() {
           className="h-9 cursor-pointer gap-1.5 rounded-lg border-primary px-4 text-primary hover:bg-accent hover:text-primary"
         >
           <Filter className="size-4" aria-hidden />
-          {appliedCount > 0 ? `Filters (${appliedCount})` : "Filters"}
+          {appliedCount > 0
+            ? t("home.filters.filtersCount", { count: appliedCount })
+            : t("home.filters.filters")}
         </Button>
         <FilterSheet
           open={sheetOpen}
           onClose={() => setSheetOpen(false)}
         >
-          <h2 className="text-base font-semibold text-foreground">Filters</h2>
+          <h2 className="text-base font-semibold text-foreground">
+            {t("home.filters.filters")}
+          </h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {FILTER_FIELDS.map((field) => (
               <FilterControl key={field.key} field={field} />
@@ -233,6 +248,8 @@ function FilterActions({
   onSubmit: () => void;
   onClear: () => void;
 }) {
+  const { t } = useTranslation();
+
   return (
     <div className="flex shrink-0 flex-wrap items-center justify-end gap-1">
       <Button
@@ -241,7 +258,7 @@ function FilterActions({
         disabled={listLoading}
         className="h-9 cursor-pointer rounded-full bg-primary px-5 text-primary-foreground"
       >
-        Submit
+        {t("home.filters.submit")}
       </Button>
       <Button
         type="button"
@@ -250,7 +267,7 @@ function FilterActions({
         disabled={listLoading}
         className="h-9 cursor-pointer rounded-full bg-brand-soft px-3 text-primary hover:bg-brand-soft-hover hover:text-primary"
       >
-        Clear all
+        {t("home.filters.clearAll")}
       </Button>
     </div>
   );
@@ -265,6 +282,8 @@ function FilterSheet({
   onClose: () => void;
   children: ReactNode;
 }) {
+  const { t } = useTranslation();
+
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -285,14 +304,14 @@ function FilterSheet({
     <div className="fixed inset-0 z-50">
       <button
         type="button"
-        aria-label="Close filters"
+        aria-label={t("home.filters.close")}
         className="absolute inset-0 bg-black/10"
         onClick={onClose}
       />
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Filters"
+        aria-label={t("home.filters.filters")}
         className="absolute inset-x-0 bottom-0 flex max-h-[85vh] flex-col overflow-hidden rounded-t-xl bg-white shadow-lg ring-1 ring-foreground/10"
       >
         <div className="flex shrink-0 justify-end p-1">
@@ -302,7 +321,7 @@ function FilterSheet({
             size="icon-sm"
             onClick={onClose}
             className="size-11"
-            aria-label="Close filters"
+            aria-label={t("home.filters.close")}
           >
             <X />
           </Button>
