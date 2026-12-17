@@ -1,4 +1,5 @@
 import { Archive } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -25,12 +26,14 @@ export function ArchiveOnePagerModal({
   archiving = false,
   error = null,
 }: ArchiveOnePagerModalProps) {
+  const { t } = useTranslation();
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="gap-4 sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="pr-6 font-semibold text-foreground">
-            Archive One-Pager
+            {t("home.card.archiveTitle")}
           </DialogTitle>
         </DialogHeader>
 
@@ -42,9 +45,9 @@ export function ArchiveOnePagerModal({
             i
           </span>
           <p>
-            You are trying to archive{" "}
-            <span className="font-semibold">&apos;{title}&apos;</span>. Once
-            confirmed, it will be unpublished and moved to archive.
+            {t("home.card.archiveTrying")}{" "}
+            <span className="font-semibold">&apos;{title}&apos;</span>.{" "}
+            {t("home.card.archiveResult")}
           </p>
         </div>
 
@@ -58,7 +61,7 @@ export function ArchiveOnePagerModal({
             onClick={() => onOpenChange(false)}
             disabled={archiving}
           >
-            Cancel
+            {t("home.card.cancel")}
           </Button>
           <Button
             type="button"
@@ -67,7 +70,7 @@ export function ArchiveOnePagerModal({
             disabled={archiving}
           >
             <Archive className="size-4" />
-            {archiving ? "Archiving…" : "Archive"}
+            {archiving ? t("home.card.archiving") : t("home.card.archive")}
           </Button>
         </div>
       </DialogContent>

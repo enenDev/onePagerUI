@@ -1,4 +1,5 @@
 import { RotateCcw } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -25,12 +26,14 @@ export function RestoreOnePagerModal({
   restoring = false,
   error = null,
 }: RestoreOnePagerModalProps) {
+  const { t } = useTranslation();
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="gap-4 sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="pr-6 font-semibold text-foreground">
-            Restore One-Pager
+            {t("home.card.restoreTitle")}
           </DialogTitle>
         </DialogHeader>
 
@@ -42,11 +45,9 @@ export function RestoreOnePagerModal({
             i
           </span>
           <p>
-            You are trying to restore{" "}
-            <span className="font-semibold">&apos;{title}&apos;</span>. Once
-            confirmed, it will be moved to{" "}
-            <span className="font-semibold">drafts</span> and can be modified
-            and published from there.
+            {t("home.card.restoreTrying")}{" "}
+            <span className="font-semibold">&apos;{title}&apos;</span>.{" "}
+            {t("home.card.restoreResult")}
           </p>
         </div>
 
@@ -60,7 +61,7 @@ export function RestoreOnePagerModal({
             onClick={() => onOpenChange(false)}
             disabled={restoring}
           >
-            Cancel
+            {t("home.card.cancel")}
           </Button>
           <Button
             type="button"
@@ -69,7 +70,7 @@ export function RestoreOnePagerModal({
             disabled={restoring}
           >
             <RotateCcw className="size-4" />
-            {restoring ? "Restoring…" : "Restore"}
+            {restoring ? t("home.card.restoring") : t("home.card.restoreAction")}
           </Button>
         </div>
       </DialogContent>

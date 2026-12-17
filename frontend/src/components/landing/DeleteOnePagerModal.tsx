@@ -1,4 +1,5 @@
 import { Info, Trash2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -25,22 +26,24 @@ export function DeleteOnePagerModal({
   deleting = false,
   error = null,
 }: DeleteOnePagerModalProps) {
+  const { t } = useTranslation();
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="gap-4 sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="pr-6 font-semibold text-foreground">
-            Delete One-Pager
+            {t("home.card.deleteTitle")}
           </DialogTitle>
         </DialogHeader>
 
         <div className="flex gap-2 rounded-lg bg-rose-50 px-3 py-2.5 text-sm text-rose-950">
           <Info className="mt-0.5 size-4 shrink-0 text-rose-600" />
           <p>
-            You are trying to delete{" "}
-            <span className="font-semibold">&apos;{title}&apos;</span>. Once
-            confirmed, it will be deleted permanently.{" "}
-            <span className="font-semibold">Are you sure?</span>
+            {t("home.card.deleteTrying")}{" "}
+            <span className="font-semibold">&apos;{title}&apos;</span>.{" "}
+            {t("home.card.deleteResult")}{" "}
+            <span className="font-semibold">{t("home.card.areYouSure")}</span>
           </p>
         </div>
 
@@ -54,7 +57,7 @@ export function DeleteOnePagerModal({
             onClick={() => onOpenChange(false)}
             disabled={deleting}
           >
-            Cancel
+            {t("home.card.cancel")}
           </Button>
           <Button
             type="button"
@@ -64,7 +67,7 @@ export function DeleteOnePagerModal({
             disabled={deleting}
           >
             <Trash2 className="size-4" />
-            {deleting ? "Deleting..." : "Delete"}
+            {deleting ? t("home.card.deleting") : t("home.card.delete")}
           </Button>
         </div>
       </DialogContent>

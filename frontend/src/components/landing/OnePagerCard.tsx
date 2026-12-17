@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Archive,
   Copy,
@@ -66,12 +67,15 @@ export function OnePagerCard({
   selected = false,
   onSelectToggle,
 }: OnePagerCardProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const currentUser = useAppSelector((state) => state.user.currentUser);
   const { filters } = useAppSelector((state) => state.landing);
   const scoringLabel =
-    item.scoring_mode === "WEIGHTED" ? "Weighted" : "Unweighted";
+    item.scoring_mode === "WEIGHTED"
+      ? t("home.card.weighted")
+      : t("home.card.unweighted");
   const isOwner = isCurrentUserOwner(item.created_by, currentUser.id);
   const openPath =
     item.status === "PUBLISHED"
@@ -125,7 +129,7 @@ export function OnePagerCard({
       setDeleteOpen(false);
     } catch (err) {
       setDeleteError(
-        err instanceof Error ? err.message : "Failed to delete one-pager",
+        err instanceof Error ? err.message : t("home.card.deleteFailed"),
       );
     } finally {
       setDeleting(false);
@@ -143,7 +147,7 @@ export function OnePagerCard({
       setArchiveOpen(false);
     } catch (err) {
       setArchiveError(
-        err instanceof Error ? err.message : "Failed to archive one-pager",
+        err instanceof Error ? err.message : t("home.card.archiveFailed"),
       );
     } finally {
       setArchiving(false);
@@ -161,7 +165,7 @@ export function OnePagerCard({
       setRestoreOpen(false);
     } catch (err) {
       setRestoreError(
-        err instanceof Error ? err.message : "Failed to restore one-pager",
+        err instanceof Error ? err.message : t("home.card.restoreFailed"),
       );
     } finally {
       setRestoring(false);
@@ -184,7 +188,7 @@ export function OnePagerCard({
                 <input
                   type="checkbox"
                   checked={selected}
-                  aria-label={`Select ${item.title}`}
+                  aria-label={t("home.card.select", { title: item.title })}
                   onChange={(event) => {
                     event.stopPropagation();
                     onSelectToggle?.(item.pager_id);
@@ -194,7 +198,9 @@ export function OnePagerCard({
               </label>
             </TooltipTrigger>
             <TooltipContent>
-              <p>{selected ? "Added to ZIP export" : "Add to ZIP export"}</p>
+              <p>
+                {selected ? t("home.card.addedToZip") : t("home.card.addToZip")}
+              </p>
             </TooltipContent>
           </Tooltip>
         </div>
@@ -208,7 +214,7 @@ export function OnePagerCard({
               variant="ghost"
               size="icon-sm"
               className="cursor-pointer rounded-full bg-brand-soft text-primary hover:bg-brand-soft-hover"
-              aria-label="Card actions"
+              aria-label={t("home.card.actions")}
             >
               <MoreVertical className="size-4" />
             </Button>
@@ -260,7 +266,7 @@ export function OnePagerCard({
       <Link
         to={openPath}
         className="block cursor-pointer text-inherit no-underline outline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
-        aria-label={`Open ${item.title}`}
+        aria-label={t("home.card.open", { title: item.title })}
       >
         {/* Cover inset — grey card bg forms the border around it */}
         <div className="px-3 pt-3">
@@ -283,7 +289,9 @@ export function OnePagerCard({
               variant="secondary"
               className="rounded-full bg-brand-soft text-accent-foreground hover:bg-brand-soft"
             >
-              {item.pager_type === "retailer" ? "Retailer" : "National"}
+              {item.pager_type === "retailer"
+                ? t("home.card.retailer")
+                : t("home.card.national")}
             </Badge>
             <Badge
               variant="secondary"
@@ -302,17 +310,19 @@ export function OnePagerCard({
             <p>
               <span className="font-semibold text-foreground">
                 {item.published_at && item.status === "PUBLISHED"
-                  ? "Published:"
-                  : "Last Updated:"}
+                  ? t("home.card.published")
+                  : t("home.card.lastUpdated")}
               </span>{" "}
               {item.published_at && item.status === "PUBLISHED"
                 ? formatPublishedAt(new Date(item.published_at))
                 : item.updated_at && item.status !== "PUBLISHED"
                   ? formatPublishedAt(new Date(item.updated_at))
-                  : "NA"}
+                  : t("home.card.notAvailable")}
             </p>
             <p>
-              <span className="font-semibold text-foreground">Owner:</span>{" "}
+              <span className="font-semibold text-foreground">
+                {t("home.card.owner")}
+              </span>{" "}
               {item.created_by}
             </p>
           </div>
@@ -378,6 +388,7 @@ function CardMenuItem({
   onRestore: () => void;
   onDelete: () => void;
 }) {
+  const { t } = useTranslation();
   const itemClassName = "cursor-pointer rounded-none px-3 py-2";
 
   let menuItem: ReactNode;
@@ -391,7 +402,7 @@ function CardMenuItem({
           onClick={onExport}
         >
           <Share2 className="size-4" />
-          {exporting ? "Exporting…" : "Export"}
+          {exporting ? t("home.card.exporting") : t("home.card.export")}
         </DropdownMenuItem>
       );
       break;
@@ -400,7 +411,7 @@ function CardMenuItem({
         <DropdownMenuItem
           disabled={!isOwner}
           title={
-            isOwner ? undefined : "Only the owner can archive this one-pager"
+            isOwner ? undefined : t("home.card.ownerArchive")
           }
           className={itemClassName}
           onClick={() => {
@@ -409,7 +420,7 @@ function CardMenuItem({
           }}
         >
           <Archive className="size-4" />
-          Archive
+          {t("home.card.archive")}
         </DropdownMenuItem>
       );
       break;
@@ -418,7 +429,7 @@ function CardMenuItem({
         <DropdownMenuItem
           disabled={!isOwner}
           title={
-            isOwner ? undefined : "Only the owner can restore this one-pager"
+            isOwner ? undefined : t("home.card.ownerRestore")
           }
           className={itemClassName}
           onClick={() => {
@@ -427,7 +438,7 @@ function CardMenuItem({
           }}
         >
           <RotateCcw className="size-4" />
-          Restore to Drafts
+          {t("home.card.restore")}
         </DropdownMenuItem>
       );
       break;
@@ -435,12 +446,12 @@ function CardMenuItem({
       menuItem = (
         <DropdownMenuItem
           disabled={!isOwner}
-          title={isOwner ? undefined : "Only the owner can edit this one-pager"}
+          title={isOwner ? undefined : t("home.card.ownerEdit")}
           className={itemClassName}
           onClick={onEdit}
         >
           <Pencil className="size-4" />
-          Edit
+          {t("home.card.edit")}
         </DropdownMenuItem>
       );
       break;
@@ -448,12 +459,12 @@ function CardMenuItem({
       menuItem = (
         <DropdownMenuItem
           disabled={!isOwner}
-          title={isOwner ? undefined : "Only the owner can edit this one-pager"}
+          title={isOwner ? undefined : t("home.card.ownerEdit")}
           className={itemClassName}
           onClick={onEditReplace}
         >
           <Pencil className="size-4" />
-          Edit &amp; Replace
+          {t("home.card.editReplace")}
         </DropdownMenuItem>
       );
       break;
@@ -461,12 +472,12 @@ function CardMenuItem({
       menuItem = (
         <DropdownMenuItem
           disabled={!isOwner}
-          title={isOwner ? undefined : "Only the owner can edit this one-pager"}
+          title={isOwner ? undefined : t("home.card.ownerEdit")}
           className={itemClassName}
           onClick={onCreateCopy}
         >
           <Copy className="size-4" />
-          Create a copy
+          {t("home.card.createCopy")}
         </DropdownMenuItem>
       );
       break;
@@ -476,13 +487,13 @@ function CardMenuItem({
           variant="destructive"
           disabled={!isOwner}
           title={
-            isOwner ? undefined : "Only the owner can delete this one-pager"
+            isOwner ? undefined : t("home.card.ownerDelete")
           }
           className={itemClassName}
           onClick={onDelete}
         >
           <Trash2 className="size-4" />
-          Delete
+          {t("home.card.delete")}
         </DropdownMenuItem>
       );
       break;

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { ChevronLeft, FileInput, LayoutGrid, MapPin, Store } from "lucide-react";
 
@@ -27,9 +28,6 @@ type CreateOnePagerModalProps = {
   onOpenChange: (open: boolean) => void;
 };
 
-const NATIONAL_CREATE_CSP_ONLY_TOOLTIP =
-  "National one pager creation is only accessible for the CSP users";
-
 /** The import filter sheet and its menus are portaled outside this dialog. */
 function isImportFilterLayer(target: EventTarget | null) {
   return (
@@ -45,12 +43,12 @@ function isImportFilterLayer(target: EventTarget | null) {
 const TYPE_OPTIONS = [
   {
     id: "national",
-    label: "National One-Pager",
+    labelKey: "home.create.national",
     icon: MapPin,
   },
   {
     id: "retailer",
-    label: "Retailer One-Pager",
+    labelKey: "home.create.retailer",
     icon: Store,
   },
 ] as const;
@@ -58,12 +56,12 @@ const TYPE_OPTIONS = [
 const RETAILER_OPTIONS = [
   {
     id: "scratch",
-    label: "Build from Scratch",
+    labelKey: "home.create.scratch",
     icon: LayoutGrid,
   },
   {
     id: "import",
-    label: "Import From National",
+    labelKey: "home.create.import",
     icon: FileInput,
   },
 ] as const;
@@ -72,6 +70,7 @@ export function CreateOnePagerModal({
   open,
   onOpenChange,
 }: CreateOnePagerModalProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const userType = useAppSelector((state) => state.user.currentUser.user_type);
   const nationalAllowed = canCreateNationalOnePager(userType);
@@ -116,14 +115,14 @@ export function CreateOnePagerModal({
       >
         <DialogHeader className="min-h-10 shrink-0 justify-center pr-8">
           {step === "type" ? (
-            <DialogTitle>Create New One-Pager</DialogTitle>
+            <DialogTitle>{t("home.create.title")}</DialogTitle>
           ) : (
             <DialogTitle className="text-base font-semibold">
               <span className="flex min-w-0 items-center gap-1 sm:hidden">
                 <button
                   type="button"
                   className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md text-primary hover:bg-accent"
-                  aria-label="Back"
+                  aria-label={t("home.create.back")}
                   onClick={() =>
                     setStep(step === "import" ? "retailer" : "type")
                   }
@@ -132,8 +131,8 @@ export function CreateOnePagerModal({
                 </button>
                 <span className="min-w-0 truncate">
                   {step === "import"
-                    ? "Import from National"
-                    : "Retailer One Pager"}
+                    ? t("home.create.importShort")
+                    : t("home.create.retailerStep")}
                 </span>
               </span>
               <span className="hidden flex-wrap items-center gap-1.5 sm:flex">
@@ -142,7 +141,7 @@ export function CreateOnePagerModal({
                   className="cursor-pointer text-primary underline-offset-2 hover:underline"
                   onClick={() => setStep("type")}
                 >
-                  Create New One-Pager
+                  {t("home.create.title")}
                 </button>
                 <span className="text-muted-foreground">&gt;</span>
                 {step === "import" ? (
@@ -152,15 +151,17 @@ export function CreateOnePagerModal({
                       className="cursor-pointer text-primary underline-offset-2 hover:underline"
                       onClick={() => setStep("retailer")}
                     >
-                      Retailer One Pager
+                      {t("home.create.retailerStep")}
                     </button>
                     <span className="text-muted-foreground">&gt;</span>
                     <span className="text-foreground">
-                      Import from National One Pager
+                      {t("home.create.importLong")}
                     </span>
                   </>
                 ) : (
-                  <span className="text-foreground">Retailer One Pager</span>
+                  <span className="text-foreground">
+                    {t("home.create.retailerStep")}
+                  </span>
                 )}
               </span>
             </DialogTitle>
@@ -233,7 +234,7 @@ export function CreateOnePagerModal({
                             : "text-foreground",
                       )}
                     >
-                      {option.label}
+                      {t(option.labelKey)}
                     </span>
                   </button>
                 );
@@ -248,7 +249,7 @@ export function CreateOnePagerModal({
                       <span className="flex h-full min-h-36">{card}</span>
                     </TooltipTrigger>
                     <TooltipContent>
-                      <p>{NATIONAL_CREATE_CSP_ONLY_TOOLTIP}</p>
+                      <p>{t("home.create.nationalCspOnly")}</p>
                     </TooltipContent>
                   </Tooltip>
                 );
