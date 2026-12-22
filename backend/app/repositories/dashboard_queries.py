@@ -17,7 +17,9 @@ from datetime import datetime
 from typing import Any, Dict, List, Tuple
 
 
-def _build_market_in_clause(markets: List[str], prefix: str = "m") -> Tuple[str, Dict[str, Any]]:
+def _build_market_in_clause(
+    markets: List[str], prefix: str = "m"
+) -> Tuple[str, Dict[str, Any]]:
     """Builds parameterized IN clause for market filtering."""
     if not markets or "ALL" in markets:
         return "", {}
@@ -45,7 +47,9 @@ def build_funnel_direct_query(
     user_details is filtered strictly by market (created_at is not used).
     """
     placeholders, params = _build_market_in_clause(markets)
-    market_clause = f"\n            WHERE market IN ({placeholders})" if placeholders else ""
+    market_clause = (
+        f"\n            WHERE market IN ({placeholders})" if placeholders else ""
+    )
     params["start_date"] = start_date
     params["end_date"] = end_date
 
@@ -136,7 +140,9 @@ def build_onboarding_market_query(
     user_details is filtered strictly by market (created_at is not used).
     """
     placeholders, params = _build_market_in_clause(markets)
-    market_clause = f"\n            WHERE market IN ({placeholders})" if placeholders else ""
+    market_clause = (
+        f"\n            WHERE market IN ({placeholders})" if placeholders else ""
+    )
     params["start_date"] = start_date
     params["end_date"] = end_date
 
@@ -206,7 +212,9 @@ def build_onboarding_kpi_query(
     user_details is filtered strictly by market (created_at is not used).
     """
     placeholders, params = _build_market_in_clause(markets)
-    market_clause = f"\n            WHERE market IN ({placeholders})" if placeholders else ""
+    market_clause = (
+        f"\n            WHERE market IN ({placeholders})" if placeholders else ""
+    )
     params["start_date"] = start_date
     params["end_date"] = end_date
     params["prev_start_date"] = prev_start_date
@@ -331,7 +339,9 @@ def build_engagement_market_query(
     user_details is filtered strictly by market (created_at is not used).
     """
     placeholders, params = _build_market_in_clause(markets)
-    market_clause = f"\n            WHERE market IN ({placeholders})" if placeholders else ""
+    market_clause = (
+        f"\n            WHERE market IN ({placeholders})" if placeholders else ""
+    )
     params["start_date"] = start_date
     params["end_date"] = end_date
 
@@ -412,7 +422,9 @@ def build_engagement_kpi_query(
     user_details is filtered strictly by market (created_at is not used).
     """
     placeholders, params = _build_market_in_clause(markets)
-    market_clause = f"\n            WHERE market IN ({placeholders})" if placeholders else ""
+    market_clause = (
+        f"\n            WHERE market IN ({placeholders})" if placeholders else ""
+    )
     params["start_date"] = start_date
     params["end_date"] = end_date
 
@@ -563,7 +575,9 @@ def build_adoption_market_query(
     user_details is filtered strictly by market (created_at is not used).
     """
     placeholders, params = _build_market_in_clause(markets)
-    market_clause = f"\n            WHERE market IN ({placeholders})" if placeholders else ""
+    market_clause = (
+        f"\n            WHERE market IN ({placeholders})" if placeholders else ""
+    )
     params["start_date"] = start_date
     params["end_date"] = end_date
 
@@ -633,7 +647,9 @@ def build_adoption_kpi_query(
     user_details is filtered strictly by market (created_at is not used).
     """
     placeholders, params = _build_market_in_clause(markets)
-    market_clause = f"\n            WHERE market IN ({placeholders})" if placeholders else ""
+    market_clause = (
+        f"\n            WHERE market IN ({placeholders})" if placeholders else ""
+    )
     params["start_date"] = start_date
     params["end_date"] = end_date
     params["prev_start_date"] = prev_start_date
@@ -836,7 +852,9 @@ def build_coverage_published_pagers_query(
     reads the current pager row, not pager_log.
     """
     placeholders, params = _build_market_in_clause(markets, prefix="cov_m")
-    market_clause = f"\n          AND market IN ({placeholders})" if placeholders else ""
+    market_clause = (
+        f"\n          AND market IN ({placeholders})" if placeholders else ""
+    )
     params["start_date"] = start_date
     params["end_date"] = end_date
 
@@ -864,7 +882,9 @@ def build_coverage_mapping_query(
     sort_order is the file order from the seed, so the grid can keep that order.
     """
     placeholders, params = _build_market_in_clause(markets, prefix="map_m")
-    market_clause = f"\n        WHERE market IN ({placeholders})" if placeholders else ""
+    market_clause = (
+        f"\n        WHERE market IN ({placeholders})" if placeholders else ""
+    )
 
     sql = f"""
         SELECT

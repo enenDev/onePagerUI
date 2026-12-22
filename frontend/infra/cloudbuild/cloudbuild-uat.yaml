@@ -1,0 +1,68 @@
+options:
+  logging: CLOUD_LOGGING_ONLY
+
+serviceAccount: projects/ul-cd-d-931156-cs-prj/serviceAccounts/gfr-cd-one-pager-devops-sa@ul-cd-d-931156-cs-prj.iam.gserviceaccount.com
+
+substitutions:
+  _ENV: uat
+  _SERVICE: category-one-page-ui-uat
+  _REGION: us-east1
+  _VPC_CONNECTOR: stg-931156-one-pager
+  _SHORT_SHA: manual-uat
+  _API_URL: https://uat-one-page-backend-d7rjok4o.ue.gateway.dev
+  _VITE_REACT_APP_FIREBASE_API_KEY: AIzaSyC406TSQY1dEtmLue7VHqePdz6Jz88qfrw
+  _VITE_REACT_APP_FIREBASE_AUTH_DOMAIN: ul-cd-d-931156-cs-prj.firebaseapp.com
+  _VITE_REACT_APP_FIREBASE_PROJECT_ID: ul-cd-d-931156-cs-prj
+  _VITE_REACT_APP_FIREBASE_APP_ID: 1:1035637254888:web:ea2142a95bedf0c799f75d
+  _VITE_REACT_APP_FIREBASE_SAML_PROVIDER_ID: saml.onepage-unileversso-uat
+
+steps:
+# 1) Build Docker image with env injection
+- name: gcr.io/cloud-builders/docker
+  args:
+    - build
+    - --build-arg
+    - VITE_API_BASE_URL=${_API_URL}
+    - --build-arg
+    - VITE_ENV=${_ENV}
+    - --build-arg
+    - VITE_REACT_APP_FIREBASE_API_KEY=${_VITE_REACT_APP_FIREBASE_API_KEY}
+    - --build-arg
+    - VITE_REACT_APP_FIREBASE_AUTH_DOMAIN=${_VITE_REACT_APP_FIREBASE_AUTH_DOMAIN}
+    - --build-arg
+    - VITE_REACT_APP_FIREBASE_PROJECT_ID=${_VITE_REACT_APP_FIREBASE_PROJECT_ID}
+    - --build-arg
+    - VITE_REACT_APP_FIREBASE_APP_ID=${_VITE_REACT_APP_FIREBASE_APP_ID}
+    - --build-arg
+    - VITE_REACT_APP_FIREBASE_SAML_PROVIDER_ID=${_VITE_REACT_APP_FIREBASE_SAML_PROVIDER_ID}
+    - -t
+    - gcr.io/ul-cd-d-931156-cs-prj/category-one-page-unilever-frontend/category-one-page-ui:${_ENV}
+    - -t
+    - gcr.io/ul-cd-d-931156-cs-prj/category-one-page-unilever-frontend/category-one-page-ui:${_SHORT_SHA}
+    - -f
+    - Dockerfile
+    - .
+
+- name: gcr.io/cloud-builders/docker
+  args: ["push", "gcr.io/ul-cd-d-931156-cs-prj/category-one-page-unilever-frontend/category-one-page-ui:${_ENV}"]
+- name: gcr.io/cloud-builders/docker
+  args: ["push", "gcr.io/ul-cd-d-931156-cs-prj/category-one-page-unilever-frontend/category-one-page-ui:${_SHORT_SHA}"]
+
+- name: gcr.io/google.com/cloudsdktool/cloud-sdk
+  entrypoint: gcloud
+  args:
+    - run
+    - deploy
+    - ${_SERVICE}
+    - --image=gcr.io/ul-cd-d-931156-cs-prj/category-one-page-unilever-frontend/category-one-page-ui:${_ENV}
+    - --region=${_REGION}
+    - --platform=managed
+    - --allow-unauthenticated
+    - --port=8080
+    - --set-env-vars=ENV=${_ENV},VITE_API_BASE_URL=${_API_URL},VITE_ENV=${_ENV},VITE_REACT_APP_FIREBASE_API_KEY=${_VITE_REACT_APP_FIREBASE_API_KEY},VITE_REACT_APP_FIREBASE_AUTH_DOMAIN=${_VITE_REACT_APP_FIREBASE_AUTH_DOMAIN},VITE_REACT_APP_FIREBASE_PROJECT_ID=${_VITE_REACT_APP_FIREBASE_PROJECT_ID},VITE_REACT_APP_FIREBASE_APP_ID=${_VITE_REACT_APP_FIREBASE_APP_ID},VITE_REACT_APP_FIREBASE_SAML_PROVIDER_ID=${_VITE_REACT_APP_FIREBASE_SAML_PROVIDER_ID}
+    - --vpc-connector=${_VPC_CONNECTOR}
+    - --service-account=gfr-cd-one-pager-devops-sa@ul-cd-d-931156-cs-prj.iam.gserviceaccount.com
+
+images:
+- gcr.io/ul-cd-d-931156-cs-prj/category-one-page-unilever-frontend/category-one-page-ui:${_ENV}
+- gcr.io/ul-cd-d-931156-cs-prj/category-one-page-unilever-frontend/category-one-page-ui:${_SHORT_SHA}

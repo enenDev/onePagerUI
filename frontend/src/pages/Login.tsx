@@ -20,16 +20,15 @@ import { VITE_ACCESS_INSTRUCTIONS_URL } from "@/constants/constants";
 export const Login = () => {
   const { user, loading, redirectError } = useAuth();
   const [submitting, setSubmitting] = useState(false);
-  const accessInstructionsUrl =
-    VITE_ACCESS_INSTRUCTIONS_URL?.trim() ?? "";
+  const accessInstructionsUrl = VITE_ACCESS_INSTRUCTIONS_URL?.trim() ?? "";
   const [helpOpen, setHelpOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const handleAccessInstructionsClick = (
-    e: React.MouseEvent<HTMLAnchorElement>
-  ): void =>  {
+    e: React.MouseEvent<HTMLAnchorElement>,
+  ): void => {
     e.preventDefault();
-    window.open(accessInstructionsUrl, '_blank');
-  }
+    window.open(accessInstructionsUrl, "_blank");
+  };
   const handleSso = async () => {
     setError(null);
     setSubmitting(true);
@@ -74,7 +73,7 @@ export const Login = () => {
         className="absolute top-6 left-6 h-7 w-auto object-contain md:top-8 md:left-8"
       />
 
-      <div className="flex flex-1 items-center justify-center px-4 py-20 sm:py-16">
+      <div className="flex flex-1 items-center justify-center px-4 pt-20 pb-10 sm:items-center sm:py-16">
         <div className="w-full max-w-[400px] rounded-xl bg-white px-6 py-10 text-center shadow-[0_8px_32px_rgba(0,0,0,0.18)] sm:px-8">
           <div
             role="img"

@@ -23,14 +23,54 @@ def seed_dashboard_data(db):
     """Seed sample data matching the dashboard dimensions for testing."""
     # 1. Provisioned Users
     users = [
-        UserDetails(email="csp_us_1@example.com", role="CSP", market="US", created_at=datetime(2026, 8, 1, tzinfo=timezone.utc)),
-        UserDetails(email="csp_us_2@example.com", role="CSP", market="US", created_at=datetime(2026, 8, 1, tzinfo=timezone.utc)),
-        UserDetails(email="cbd_us_1@example.com", role="CBD", market="US", created_at=datetime(2026, 8, 1, tzinfo=timezone.utc)),
-        UserDetails(email="gen_us_1@example.com", role="General", market="US", created_at=datetime(2026, 8, 1, tzinfo=timezone.utc)),
-        UserDetails(email="csp_nl_1@example.com", role="CSP", market="Netherlands", created_at=datetime(2026, 8, 1, tzinfo=timezone.utc)),
-        UserDetails(email="cbd_nl_1@example.com", role="CBD", market="Netherlands", created_at=datetime(2026, 8, 1, tzinfo=timezone.utc)),
-        UserDetails(email="csp_be_1@example.com", role="CSP", market="Belgium", created_at=datetime(2026, 8, 1, tzinfo=timezone.utc)),
-        UserDetails(email="future_user@example.com", role="CSP", market="US", created_at=datetime(2026, 10, 15, tzinfo=timezone.utc)),
+        UserDetails(
+            email="csp_us_1@example.com",
+            role="CSP",
+            market="US",
+            created_at=datetime(2026, 8, 1, tzinfo=timezone.utc),
+        ),
+        UserDetails(
+            email="csp_us_2@example.com",
+            role="CSP",
+            market="US",
+            created_at=datetime(2026, 8, 1, tzinfo=timezone.utc),
+        ),
+        UserDetails(
+            email="cbd_us_1@example.com",
+            role="CBD",
+            market="US",
+            created_at=datetime(2026, 8, 1, tzinfo=timezone.utc),
+        ),
+        UserDetails(
+            email="gen_us_1@example.com",
+            role="General",
+            market="US",
+            created_at=datetime(2026, 8, 1, tzinfo=timezone.utc),
+        ),
+        UserDetails(
+            email="csp_nl_1@example.com",
+            role="CSP",
+            market="Netherlands",
+            created_at=datetime(2026, 8, 1, tzinfo=timezone.utc),
+        ),
+        UserDetails(
+            email="cbd_nl_1@example.com",
+            role="CBD",
+            market="Netherlands",
+            created_at=datetime(2026, 8, 1, tzinfo=timezone.utc),
+        ),
+        UserDetails(
+            email="csp_be_1@example.com",
+            role="CSP",
+            market="Belgium",
+            created_at=datetime(2026, 8, 1, tzinfo=timezone.utc),
+        ),
+        UserDetails(
+            email="future_user@example.com",
+            role="CSP",
+            market="US",
+            created_at=datetime(2026, 10, 15, tzinfo=timezone.utc),
+        ),
     ]
     for u in users:
         db.merge(u)
@@ -39,16 +79,51 @@ def seed_dashboard_data(db):
     # 2. Login Logs (Previous & Current periods)
     # Previous period: Aug 2026
     logins_prev = [
-        LoginLog(id=generate_uuid(), user_email="csp_us_1@example.com", role="CSP", login_time=datetime(2026, 8, 10, tzinfo=timezone.utc)),
-        LoginLog(id=generate_uuid(), user_email="cbd_us_1@example.com", role="CBD", login_time=datetime(2026, 8, 12, tzinfo=timezone.utc)),
+        LoginLog(
+            id=generate_uuid(),
+            user_email="csp_us_1@example.com",
+            role="CSP",
+            login_time=datetime(2026, 8, 10, tzinfo=timezone.utc),
+        ),
+        LoginLog(
+            id=generate_uuid(),
+            user_email="cbd_us_1@example.com",
+            role="CBD",
+            login_time=datetime(2026, 8, 12, tzinfo=timezone.utc),
+        ),
     ]
     # Current period: Sep 2026
     logins_curr = [
-        LoginLog(id=generate_uuid(), user_email="csp_us_1@example.com", role="CSP", login_time=datetime(2026, 9, 5, tzinfo=timezone.utc)),
-        LoginLog(id=generate_uuid(), user_email="csp_us_2@example.com", role="CSP", login_time=datetime(2026, 9, 6, tzinfo=timezone.utc)),
-        LoginLog(id=generate_uuid(), user_email="cbd_us_1@example.com", role="CBD", login_time=datetime(2026, 9, 7, tzinfo=timezone.utc)),
-        LoginLog(id=generate_uuid(), user_email="gen_us_1@example.com", role="General", login_time=datetime(2026, 9, 8, tzinfo=timezone.utc)),
-        LoginLog(id=generate_uuid(), user_email="csp_nl_1@example.com", role="CSP", login_time=datetime(2026, 9, 9, tzinfo=timezone.utc)),
+        LoginLog(
+            id=generate_uuid(),
+            user_email="csp_us_1@example.com",
+            role="CSP",
+            login_time=datetime(2026, 9, 5, tzinfo=timezone.utc),
+        ),
+        LoginLog(
+            id=generate_uuid(),
+            user_email="csp_us_2@example.com",
+            role="CSP",
+            login_time=datetime(2026, 9, 6, tzinfo=timezone.utc),
+        ),
+        LoginLog(
+            id=generate_uuid(),
+            user_email="cbd_us_1@example.com",
+            role="CBD",
+            login_time=datetime(2026, 9, 7, tzinfo=timezone.utc),
+        ),
+        LoginLog(
+            id=generate_uuid(),
+            user_email="gen_us_1@example.com",
+            role="General",
+            login_time=datetime(2026, 9, 8, tzinfo=timezone.utc),
+        ),
+        LoginLog(
+            id=generate_uuid(),
+            user_email="csp_nl_1@example.com",
+            role="CSP",
+            login_time=datetime(2026, 9, 9, tzinfo=timezone.utc),
+        ),
     ]
     for l in logins_prev + logins_curr:
         db.add(l)
@@ -57,17 +132,62 @@ def seed_dashboard_data(db):
     # 3. Action Logs (Views, Exports, Drafts, Tracks)
     actions = [
         # Views in Sep 2026
-        ActionLog(id=generate_uuid(), user_email="csp_us_1@example.com", action="VIEW", date_time=datetime(2026, 9, 5, tzinfo=timezone.utc)),
-        ActionLog(id=generate_uuid(), user_email="csp_us_1@example.com", action="VIEW", date_time=datetime(2026, 9, 6, tzinfo=timezone.utc)),
-        ActionLog(id=generate_uuid(), user_email="cbd_us_1@example.com", action="VIEW", date_time=datetime(2026, 9, 7, tzinfo=timezone.utc)),
-        ActionLog(id=generate_uuid(), user_email="gen_us_1@example.com", action="VIEW", date_time=datetime(2026, 9, 8, tzinfo=timezone.utc)),
+        ActionLog(
+            id=generate_uuid(),
+            user_email="csp_us_1@example.com",
+            action="VIEW",
+            date_time=datetime(2026, 9, 5, tzinfo=timezone.utc),
+        ),
+        ActionLog(
+            id=generate_uuid(),
+            user_email="csp_us_1@example.com",
+            action="VIEW",
+            date_time=datetime(2026, 9, 6, tzinfo=timezone.utc),
+        ),
+        ActionLog(
+            id=generate_uuid(),
+            user_email="cbd_us_1@example.com",
+            action="VIEW",
+            date_time=datetime(2026, 9, 7, tzinfo=timezone.utc),
+        ),
+        ActionLog(
+            id=generate_uuid(),
+            user_email="gen_us_1@example.com",
+            action="VIEW",
+            date_time=datetime(2026, 9, 8, tzinfo=timezone.utc),
+        ),
         # Exports in Sep 2026
-        ActionLog(id=generate_uuid(), user_email="csp_us_1@example.com", action="EXPORT", date_time=datetime(2026, 9, 10, tzinfo=timezone.utc)),
-        ActionLog(id=generate_uuid(), user_email="cbd_us_1@example.com", action="EXPORT", date_time=datetime(2026, 9, 11, tzinfo=timezone.utc)),
+        ActionLog(
+            id=generate_uuid(),
+            user_email="csp_us_1@example.com",
+            action="EXPORT",
+            date_time=datetime(2026, 9, 10, tzinfo=timezone.utc),
+        ),
+        ActionLog(
+            id=generate_uuid(),
+            user_email="cbd_us_1@example.com",
+            action="EXPORT",
+            date_time=datetime(2026, 9, 11, tzinfo=timezone.utc),
+        ),
         # Draft actions in Sep 2026
-        ActionLog(id=generate_uuid(), user_email="csp_us_1@example.com", action="DRAFT", date_time=datetime(2026, 9, 12, tzinfo=timezone.utc)),
-        ActionLog(id=generate_uuid(), user_email="csp_us_2@example.com", action="DRAFT", date_time=datetime(2026, 9, 13, tzinfo=timezone.utc)),
-        ActionLog(id=generate_uuid(), user_email="cbd_us_1@example.com", action="DRAFT", date_time=datetime(2026, 9, 14, tzinfo=timezone.utc)),
+        ActionLog(
+            id=generate_uuid(),
+            user_email="csp_us_1@example.com",
+            action="DRAFT",
+            date_time=datetime(2026, 9, 12, tzinfo=timezone.utc),
+        ),
+        ActionLog(
+            id=generate_uuid(),
+            user_email="csp_us_2@example.com",
+            action="DRAFT",
+            date_time=datetime(2026, 9, 13, tzinfo=timezone.utc),
+        ),
+        ActionLog(
+            id=generate_uuid(),
+            user_email="cbd_us_1@example.com",
+            action="DRAFT",
+            date_time=datetime(2026, 9, 14, tzinfo=timezone.utc),
+        ),
     ]
     for a in actions:
         db.add(a)
@@ -132,14 +252,8 @@ def seed_dashboard_data(db):
 
 COMMON_PAYLOAD = {
     "markets": ["ALL"],
-    "current": {
-        "start": "2026-09-01",
-        "end": "2026-09-30"
-    },
-    "previous": {
-        "start": "2026-08-01",
-        "end": "2026-08-31"
-    }
+    "current": {"start": "2026-09-01", "end": "2026-09-30"},
+    "previous": {"start": "2026-08-01", "end": "2026-08-31"},
 }
 
 
@@ -181,7 +295,11 @@ def test_api_dashboard_onboarding(client, seed_dashboard_data):
     markets = {m["market"]: m for m in data["by_market"]}
     assert "US" in markets
     assert markets["US"]["onboarded_by_role"] == {"General": 1, "CSP": 2, "CBD": 1}
-    assert markets["Netherlands"]["onboarded_by_role"] == {"General": 0, "CSP": 1, "CBD": 0}
+    assert markets["Netherlands"]["onboarded_by_role"] == {
+        "General": 0,
+        "CSP": 1,
+        "CBD": 0,
+    }
     assert markets["Belgium"]["onboarded_by_role"] == {"General": 0, "CSP": 0, "CBD": 0}
     assert markets["US"]["provisioned_users"] == 4
     assert markets["US"]["active_users"] == 4  # 4 logged in
@@ -218,7 +336,7 @@ def test_api_dashboard_engagement(client, seed_dashboard_data):
     # Track to publish: 2 published pagers in Sep (p1, p2), 1 tracked (p1) -> 1/2 = 50.0%
     assert data["track_to_publish"]["total"] == 50.0
     assert data["track_to_publish"]["by_role"]["CSP"] == 100.0  # p1 is CSP, tracked
-    assert data["track_to_publish"]["by_role"]["CBD"] == 0.0    # p2 is CBD, not tracked
+    assert data["track_to_publish"]["by_role"]["CBD"] == 0.0  # p2 is CBD, not tracked
 
     # Total exports: 2 exports (1 CSP, 1 CBD)
     assert data["total_exports"]["total"] == 2
@@ -258,14 +376,8 @@ def test_api_dashboard_market_filter(client, seed_dashboard_data):
     """Test filtering by specific market ['US']."""
     us_payload = {
         "markets": ["US"],
-        "current": {
-            "start": "2026-09-01",
-            "end": "2026-09-30"
-        },
-        "previous": {
-            "start": "2026-08-01",
-            "end": "2026-08-31"
-        }
+        "current": {"start": "2026-09-01", "end": "2026-09-30"},
+        "previous": {"start": "2026-08-01", "end": "2026-08-31"},
     }
     resp = client.post("/api/v1/dashboard/funnel", json=us_payload)
     assert resp.status_code == 200
@@ -285,14 +397,8 @@ def test_api_dashboard_empty_db_safe_division(client, db):
     """Test dashboard APIs return None (null in JSON) on zero denominators without crashing."""
     empty_payload = {
         "markets": ["ALL"],
-        "current": {
-            "start": "2025-01-01",
-            "end": "2025-01-31"
-        },
-        "previous": {
-            "start": "2024-12-01",
-            "end": "2024-12-31"
-        }
+        "current": {"start": "2025-01-01", "end": "2025-01-31"},
+        "previous": {"start": "2024-12-01", "end": "2024-12-31"},
     }
     # Funnel
     resp1 = client.post("/api/v1/dashboard/funnel", json=empty_payload)
@@ -328,14 +434,8 @@ def test_api_dashboard_invalid_date_ranges(client):
     # 1. start > end
     inv_payload = {
         "markets": ["ALL"],
-        "current": {
-            "start": "2026-09-30",
-            "end": "2026-09-01"
-        },
-        "previous": {
-            "start": "2026-08-01",
-            "end": "2026-08-31"
-        }
+        "current": {"start": "2026-09-30", "end": "2026-09-01"},
+        "previous": {"start": "2026-08-01", "end": "2026-08-31"},
     }
     resp = client.post("/api/v1/dashboard/funnel", json=inv_payload)
     assert resp.status_code == 400
@@ -343,14 +443,8 @@ def test_api_dashboard_invalid_date_ranges(client):
     # 2. non-date string
     bad_payload = {
         "markets": ["ALL"],
-        "current": {
-            "start": "invalid-date",
-            "end": "2026-09-30"
-        },
-        "previous": {
-            "start": "2026-08-01",
-            "end": "2026-08-31"
-        }
+        "current": {"start": "invalid-date", "end": "2026-09-30"},
+        "previous": {"start": "2026-08-01", "end": "2026-08-31"},
     }
     resp2 = client.post("/api/v1/dashboard/funnel", json=bad_payload)
     assert resp2.status_code == 400

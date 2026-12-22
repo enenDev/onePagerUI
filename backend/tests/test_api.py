@@ -29,10 +29,10 @@ import pytest
 import json
 import os
 
-
 # ---------------------------------------------------------------------------
 # Sample payloads
 # ---------------------------------------------------------------------------
+
 
 def _minimal_pager(scoring_mode="UNWEIGHTED"):
     return {
@@ -54,29 +54,33 @@ def _full_pager():
     for p_num in range(1, 6):
         initiatives = []
         for i_num in range(1, 4):
-            initiatives.append({
-                "initiative_number": i_num,
-                "priority_level": "P1",
-                "accountable_function_department": "HR",
-                "initiative_description": f"Initiative {i_num} of Pillar {p_num}",
-                "kpi_metric": "KPI",
-                "success_target": "100",
-                "unit": "%",
-                "week_start": "2026-08-01",
-                "week_end": "2026-08-31",
-                "images": [
-                    f"https://example.com/p{p_num}-i{i_num}-1.jpg",
-                    f"https://example.com/p{p_num}-i{i_num}-2.jpg",
-                    f"https://example.com/p{p_num}-i{i_num}-3.jpg",
-                ],
-            })
-        pillars.append({
-            "pillar_number": p_num,
-            "pillar_name": f"Pillar {p_num}",
-            "pillar_description": f"Description {p_num}",
-            "pillar_weight": 20.0,
-            "initiatives": initiatives,
-        })
+            initiatives.append(
+                {
+                    "initiative_number": i_num,
+                    "priority_level": "P1",
+                    "accountable_function_department": "HR",
+                    "initiative_description": f"Initiative {i_num} of Pillar {p_num}",
+                    "kpi_metric": "KPI",
+                    "success_target": "100",
+                    "unit": "%",
+                    "week_start": "2026-08-01",
+                    "week_end": "2026-08-31",
+                    "images": [
+                        f"https://example.com/p{p_num}-i{i_num}-1.jpg",
+                        f"https://example.com/p{p_num}-i{i_num}-2.jpg",
+                        f"https://example.com/p{p_num}-i{i_num}-3.jpg",
+                    ],
+                }
+            )
+        pillars.append(
+            {
+                "pillar_number": p_num,
+                "pillar_name": f"Pillar {p_num}",
+                "pillar_description": f"Description {p_num}",
+                "pillar_weight": 20.0,
+                "initiatives": initiatives,
+            }
+        )
 
     return {
         "title": "Full 5-Pillar Pager",
@@ -102,6 +106,7 @@ def _seed_metadata(client):
 # Test 1: Health check (application starts)
 # ---------------------------------------------------------------------------
 
+
 def test_health_check(client):
     """Test 1: Application starts and health endpoint responds."""
     response = client.get("/health")
@@ -114,9 +119,11 @@ def test_health_check(client):
 # Test 2: Database initializes (tables exist via create_all in conftest)
 # ---------------------------------------------------------------------------
 
+
 def test_database_initialized(db):
     """Test 2: Database tables exist."""
     from sqlalchemy import inspect
+
     inspector = inspect(db.bind)
     tables = inspector.get_table_names()
     assert "pager" in tables
@@ -128,6 +135,7 @@ def test_database_initialized(db):
 # ---------------------------------------------------------------------------
 # Test 3: POST /api/v1/pagers works (minimal)
 # ---------------------------------------------------------------------------
+
 
 def test_create_pager_minimal(client):
     """Test 3: Create a minimal pager with no pillars."""
@@ -145,7 +153,9 @@ def test_create_pager_minimal(client):
 def test_bulk_export_returns_selected_pagers(client):
     """Bulk export fetches multiple pagers in one request and returns their full payloads."""
     first = client.post("/api/v1/pagers", json=_minimal_pager()).json()
-    second = client.post("/api/v1/pagers", json={**_minimal_pager(), "title": "Second Pager"}).json()
+    second = client.post(
+        "/api/v1/pagers", json={**_minimal_pager(), "title": "Second Pager"}
+    ).json()
 
     response = client.post(
         "/api/v1/pagers/export-bulk",
@@ -155,13 +165,17 @@ def test_bulk_export_returns_selected_pagers(client):
     assert response.status_code == 200, response.text
     data = response.json()
     assert isinstance(data, list)
-    assert {item["pager_id"] for item in data} == {first["pager_id"], second["pager_id"]}
+    assert {item["pager_id"] for item in data} == {
+        first["pager_id"],
+        second["pager_id"],
+    }
     assert {item["title"] for item in data} == {"Test Pager", "Second Pager"}
 
 
 # ---------------------------------------------------------------------------
 # Test 4 & 5: Create 5 pillars and 15 initiatives
 # ---------------------------------------------------------------------------
+
 
 def test_create_pager_5_pillars_15_initiatives(client):
     """Tests 4 & 5: Create pager with 5 pillars and 3 initiatives each (15 total)."""
@@ -178,6 +192,7 @@ def test_create_pager_5_pillars_15_initiatives(client):
 # Test 6: Each initiative accepts 3 image URLs
 # ---------------------------------------------------------------------------
 
+
 def test_initiatives_accept_3_images(client):
     """Test 6: Verify 3 image URLs are stored and returned per initiative."""
     payload = _full_pager()
@@ -185,9 +200,7 @@ def test_initiatives_accept_3_images(client):
     assert response.status_code == 200
     data = response.json()
     total_images = sum(
-        len(i["images"] or [])
-        for p in data["pillars"]
-        for i in p["initiatives"]
+        len(i["images"] or []) for p in data["pillars"] for i in p["initiatives"]
     )
     assert total_images == 45  # 5 pillars × 3 initiatives × 3 images
 
@@ -195,6 +208,7 @@ def test_initiatives_accept_3_images(client):
 # ---------------------------------------------------------------------------
 # Test 7: Weighted total validation on publish
 # ---------------------------------------------------------------------------
+
 
 def test_publish_fails_if_weighted_total_not_100(client):
     """Test 7: Publishing with weighted pillars not summing to 100 should fail."""
@@ -234,6 +248,7 @@ def test_publish_succeeds_with_correct_weighted_total(client):
 # Test 8: Draft creation with incomplete pillars
 # ---------------------------------------------------------------------------
 
+
 def test_draft_with_1_pillar_1_initiative(client):
     """Test 8: Draft with only 1 pillar and 1 initiative is valid."""
     payload = {
@@ -263,6 +278,7 @@ def test_draft_with_1_pillar_1_initiative(client):
 # ---------------------------------------------------------------------------
 # Test 9: Edit Pager (PATCH)
 # ---------------------------------------------------------------------------
+
 
 def test_edit_pager_updates_title(client):
     """Test 9a: PATCH updates pager title."""
@@ -372,6 +388,7 @@ def test_edit_pager_updates_images(client):
 # Test 10: Status update
 # ---------------------------------------------------------------------------
 
+
 def test_status_update_draft_to_archived(client):
     """Test 10: Status can be changed from DRAFT to ARCHIVED."""
     payload = _minimal_pager()
@@ -401,6 +418,7 @@ def test_status_update_draft_to_deleted(client):
 # ---------------------------------------------------------------------------
 # Tests 11–14: Landing page visibility
 # ---------------------------------------------------------------------------
+
 
 def _create_and_publish(client) -> str:
     """Helper: create a full pager and publish it. Returns pager_id."""
@@ -455,6 +473,7 @@ def test_deleted_not_in_fetch_all(client):
 # Tests 15–17: Metadata cascading
 # ---------------------------------------------------------------------------
 
+
 def _seed_test_metadata(db):
     """Seed metadata rows and campaign rows directly into the test database."""
     from app.models.metadata import Metadata
@@ -490,10 +509,34 @@ def _seed_test_metadata(db):
     db.add_all(meta_rows)
 
     campaign_rows = [
-        Campaign(campaign_id=generate_uuid(), market="India", campaign_name="India Festive 2026", created_by="tester1", created_at=utcnow()),
-        Campaign(campaign_id=generate_uuid(), market="India", campaign_name="India Monsoon 2026", created_by="tester1", created_at=utcnow()),
-        Campaign(campaign_id=generate_uuid(), market="USA", campaign_name="USA Summer 2026", created_by="tester2", created_at=utcnow()),
-        Campaign(campaign_id=generate_uuid(), market="UK", campaign_name="UK Autumn 2026", created_by="tester3", created_at=utcnow()),
+        Campaign(
+            campaign_id=generate_uuid(),
+            market="India",
+            campaign_name="India Festive 2026",
+            created_by="tester1",
+            created_at=utcnow(),
+        ),
+        Campaign(
+            campaign_id=generate_uuid(),
+            market="India",
+            campaign_name="India Monsoon 2026",
+            created_by="tester1",
+            created_at=utcnow(),
+        ),
+        Campaign(
+            campaign_id=generate_uuid(),
+            market="USA",
+            campaign_name="USA Summer 2026",
+            created_by="tester2",
+            created_at=utcnow(),
+        ),
+        Campaign(
+            campaign_id=generate_uuid(),
+            market="UK",
+            campaign_name="UK Autumn 2026",
+            created_by="tester3",
+            created_at=utcnow(),
+        ),
     ]
     db.add_all(campaign_rows)
     db.flush()
@@ -628,6 +671,7 @@ def test_upsert_metadata_empty_market_validation(client, db):
 # Campaign API tests
 # ---------------------------------------------------------------------------
 
+
 def test_create_campaign_success(client):
     """Create a campaign with user_id, campaign_name, and market."""
     payload = {
@@ -683,10 +727,10 @@ def test_list_campaigns_and_filter(client, db):
     assert "USA Summer 2026" not in india_names
 
 
-
 # ---------------------------------------------------------------------------
 # Test 18: Fetch all multi-select filtering
 # ---------------------------------------------------------------------------
+
 
 def test_fetch_all_filter_by_market(client):
     """Test 18: fetch-all filters pagers by market."""
@@ -719,23 +763,30 @@ def test_fetch_all_filter_by_market(client):
 # Test 19: Invalid pillar count fails
 # ---------------------------------------------------------------------------
 
+
 def test_6_pillars_rejected(client):
     """Test 19: More than 5 pillars should be rejected (400 from service or 422 from Pydantic)."""
     payload = _full_pager()
-    payload["pillars"].append({
-        "pillar_number": 6,
-        "pillar_name": "Pillar 6",
-        "pillar_weight": 0,
-        "initiatives": [],
-    })
+    payload["pillars"].append(
+        {
+            "pillar_number": 6,
+            "pillar_name": "Pillar 6",
+            "pillar_weight": 0,
+            "initiatives": [],
+        }
+    )
     resp = client.post("/api/v1/pagers", json=payload)
     # Service raises 400; if Pydantic catches it first, 422 — both are errors
-    assert resp.status_code in (400, 422), f"Expected 400 or 422, got {resp.status_code}: {resp.text}"
+    assert resp.status_code in (
+        400,
+        422,
+    ), f"Expected 400 or 422, got {resp.status_code}: {resp.text}"
 
 
 # ---------------------------------------------------------------------------
 # Test 20: Invalid initiative count fails
 # ---------------------------------------------------------------------------
+
 
 def test_4_initiatives_per_pillar_rejected(client):
     """Test 20: More than 3 initiatives per pillar should be rejected (400 from service or 422 from Pydantic)."""
@@ -755,12 +806,16 @@ def test_4_initiatives_per_pillar_rejected(client):
     ]
     resp = client.post("/api/v1/pagers", json=payload)
     # Service raises 400 for > 3 initiatives; both 400 and 422 indicate rejection
-    assert resp.status_code in (400, 422), f"Expected 400 or 422, got {resp.status_code}: {resp.text}"
+    assert resp.status_code in (
+        400,
+        422,
+    ), f"Expected 400 or 422, got {resp.status_code}: {resp.text}"
 
 
 # ---------------------------------------------------------------------------
 # Test 21: Four images fail validation
 # ---------------------------------------------------------------------------
+
 
 def test_4_images_rejected(client):
     """Test 21: More than 3 images on an initiative should fail."""
@@ -792,6 +847,7 @@ def test_4_images_rejected(client):
 # Additional: pillar_initiative_id is integer
 # ---------------------------------------------------------------------------
 
+
 def test_pillar_initiative_id_is_integer(client):
     """Regression test: pillar_initiative_id must be integer, not string."""
     payload = _full_pager()
@@ -804,6 +860,7 @@ def test_pillar_initiative_id_is_integer(client):
 # ---------------------------------------------------------------------------
 # Additional: listing pagers
 # ---------------------------------------------------------------------------
+
 
 def test_list_pagers_returns_all(client):
     """Listing all pagers without status filter returns all statuses."""
@@ -827,6 +884,7 @@ def test_list_pagers_filter_by_status(client):
 # Additional: 404 for missing pager
 # ---------------------------------------------------------------------------
 
+
 def test_get_missing_pager_returns_404(client):
     """GET on a non-existent pager_id returns 404."""
     resp = client.get("/api/v1/pagers/non-existent-id")
@@ -843,13 +901,14 @@ def test_patch_missing_pager_returns_404(client):
 # Additional: Landing page advanced filters & Pager image_url
 # ---------------------------------------------------------------------------
 
+
 def test_landing_page_filter_all_fields(client):
     """Test landing page filter with user_id, status, retailer, campaign, array & empty array formats."""
     payload = _full_pager()
     payload["created_by"] = "user-123"
     payload["retailer"] = "SuperMart"
     payload["image_url"] = "https://example.com/pager-hero.jpg"
-    
+
     pager_id = client.post("/api/v1/pagers", json=payload).json()["pager_id"]
     client.patch(
         f"/api/v1/pagers/{pager_id}/status",
@@ -948,16 +1007,20 @@ def _make_pager_with_pillar_and_initiative(client):
 # Test UT-01: Update Pager track successfully
 # ---------------------------------------------------------------------------
 
+
 def test_update_track_pager_success(client):
     """UT-01: PATCH update-track with table=pager updates pager.track."""
     pager_id, pillar_id, initiative_id = _make_pager_with_pillar_and_initiative(client)
 
-    resp = client.patch(URL, json={
-        "table": "pager",
-        "pager_id": pager_id,
-        "track": "Track A",
-        "updated_by": "user-001",
-    })
+    resp = client.patch(
+        URL,
+        json={
+            "table": "pager",
+            "pager_id": pager_id,
+            "track": "Track A",
+            "updated_by": "user-001",
+        },
+    )
     assert resp.status_code == 200, resp.text
     data = resp.json()
     assert data["table"] == "pager"
@@ -976,17 +1039,21 @@ def test_update_track_pager_success(client):
 # Test UT-02: Update Pillar track successfully
 # ---------------------------------------------------------------------------
 
+
 def test_update_track_pillar_success(client):
     """UT-02: PATCH update-track with table=pillar updates pillar.pillar_track."""
     pager_id, pillar_id, initiative_id = _make_pager_with_pillar_and_initiative(client)
 
-    resp = client.patch(URL, json={
-        "table": "pillar",
-        "pager_id": pager_id,
-        "pillar_id": pillar_id,
-        "track": "Track B",
-        "updated_by": "user-001",
-    })
+    resp = client.patch(
+        URL,
+        json={
+            "table": "pillar",
+            "pager_id": pager_id,
+            "pillar_id": pillar_id,
+            "track": "Track B",
+            "updated_by": "user-001",
+        },
+    )
     assert resp.status_code == 200, resp.text
     data = resp.json()
     assert data["table"] == "pillar"
@@ -1003,18 +1070,22 @@ def test_update_track_pillar_success(client):
 # Test UT-03: Update Initiative track successfully
 # ---------------------------------------------------------------------------
 
+
 def test_update_track_initiative_success(client):
     """UT-03: PATCH update-track with table=initiative updates initiative_track."""
     pager_id, pillar_id, initiative_id = _make_pager_with_pillar_and_initiative(client)
 
-    resp = client.patch(URL, json={
-        "table": "initiative",
-        "pager_id": pager_id,
-        "pillar_id": pillar_id,
-        "initiative_id": initiative_id,
-        "track": "Track C",
-        "updated_by": "user-001",
-    })
+    resp = client.patch(
+        URL,
+        json={
+            "table": "initiative",
+            "pager_id": pager_id,
+            "pillar_id": pillar_id,
+            "initiative_id": initiative_id,
+            "track": "Track C",
+            "updated_by": "user-001",
+        },
+    )
     assert resp.status_code == 200, resp.text
     data = resp.json()
     assert data["table"] == "initiative"
@@ -1023,21 +1094,27 @@ def test_update_track_initiative_success(client):
 
     # Verify initiative_track persisted
     get_resp = client.get(f"/api/v1/pagers/{pager_id}")
-    assert get_resp.json()["pillars"][0]["initiatives"][0]["initiative_track"] == "Track C"
+    assert (
+        get_resp.json()["pillars"][0]["initiatives"][0]["initiative_track"] == "Track C"
+    )
 
 
 # ---------------------------------------------------------------------------
 # Test UT-04: Pager not found → 404
 # ---------------------------------------------------------------------------
 
+
 def test_update_track_pager_not_found(client):
     """UT-04: Non-existent pager_id → 404."""
-    resp = client.patch(URL, json={
-        "table": "pager",
-        "pager_id": "00000000-0000-0000-0000-000000000000",
-        "track": "Track X",
-        "updated_by": "user-001",
-    })
+    resp = client.patch(
+        URL,
+        json={
+            "table": "pager",
+            "pager_id": "00000000-0000-0000-0000-000000000000",
+            "track": "Track X",
+            "updated_by": "user-001",
+        },
+    )
     assert resp.status_code == 404
     assert "Pager not found" in resp.json()["detail"]
 
@@ -1046,17 +1123,21 @@ def test_update_track_pager_not_found(client):
 # Test UT-05: Pillar not found → 404
 # ---------------------------------------------------------------------------
 
+
 def test_update_track_pillar_not_found(client):
     """UT-05: Non-existent pillar_id under a valid pager → 404."""
     pager_id, _, _ = _make_pager_with_pillar_and_initiative(client)
 
-    resp = client.patch(URL, json={
-        "table": "pillar",
-        "pager_id": pager_id,
-        "pillar_id": "00000000-0000-0000-0000-000000000000",
-        "track": "Track X",
-        "updated_by": "user-001",
-    })
+    resp = client.patch(
+        URL,
+        json={
+            "table": "pillar",
+            "pager_id": pager_id,
+            "pillar_id": "00000000-0000-0000-0000-000000000000",
+            "track": "Track X",
+            "updated_by": "user-001",
+        },
+    )
     assert resp.status_code == 404
     assert "Pillar not found" in resp.json()["detail"]
 
@@ -1065,18 +1146,22 @@ def test_update_track_pillar_not_found(client):
 # Test UT-06: Initiative not found → 404
 # ---------------------------------------------------------------------------
 
+
 def test_update_track_initiative_not_found(client):
     """UT-06: Non-existent initiative_id under valid pager+pillar → 404."""
     pager_id, pillar_id, _ = _make_pager_with_pillar_and_initiative(client)
 
-    resp = client.patch(URL, json={
-        "table": "initiative",
-        "pager_id": pager_id,
-        "pillar_id": pillar_id,
-        "initiative_id": "00000000-0000-0000-0000-000000000000",
-        "track": "Track X",
-        "updated_by": "user-001",
-    })
+    resp = client.patch(
+        URL,
+        json={
+            "table": "initiative",
+            "pager_id": pager_id,
+            "pillar_id": pillar_id,
+            "initiative_id": "00000000-0000-0000-0000-000000000000",
+            "track": "Track X",
+            "updated_by": "user-001",
+        },
+    )
     assert resp.status_code == 404
     assert "Initiative not found" in resp.json()["detail"]
 
@@ -1085,19 +1170,23 @@ def test_update_track_initiative_not_found(client):
 # Test UT-07: Pillar exists but belongs to another Pager → 404
 # ---------------------------------------------------------------------------
 
+
 def test_update_track_pillar_wrong_pager(client):
     """UT-07: Use a real pillar_id but a different pager_id → 404."""
     pager_id_a, pillar_id_a, _ = _make_pager_with_pillar_and_initiative(client)
     pager_id_b, _, _ = _make_pager_with_pillar_and_initiative(client)
 
     # pillar_id_a belongs to pager_id_a; querying under pager_id_b must 404
-    resp = client.patch(URL, json={
-        "table": "pillar",
-        "pager_id": pager_id_b,
-        "pillar_id": pillar_id_a,
-        "track": "Track X",
-        "updated_by": "user-001",
-    })
+    resp = client.patch(
+        URL,
+        json={
+            "table": "pillar",
+            "pager_id": pager_id_b,
+            "pillar_id": pillar_id_a,
+            "track": "Track X",
+            "updated_by": "user-001",
+        },
+    )
     assert resp.status_code == 404
 
 
@@ -1105,18 +1194,22 @@ def test_update_track_pillar_wrong_pager(client):
 # Test UT-08: Initiative exists but belongs to another Pillar → 404
 # ---------------------------------------------------------------------------
 
+
 def test_update_track_initiative_wrong_pillar(client):
     """UT-08: Real initiative_id but wrong pillar_id → 404."""
     pager_id, pillar_id, initiative_id = _make_pager_with_pillar_and_initiative(client)
 
-    resp = client.patch(URL, json={
-        "table": "initiative",
-        "pager_id": pager_id,
-        "pillar_id": "00000000-0000-0000-0000-000000000000",  # wrong pillar
-        "initiative_id": initiative_id,
-        "track": "Track X",
-        "updated_by": "user-001",
-    })
+    resp = client.patch(
+        URL,
+        json={
+            "table": "initiative",
+            "pager_id": pager_id,
+            "pillar_id": "00000000-0000-0000-0000-000000000000",  # wrong pillar
+            "initiative_id": initiative_id,
+            "track": "Track X",
+            "updated_by": "user-001",
+        },
+    )
     assert resp.status_code == 404
 
 
@@ -1124,19 +1217,25 @@ def test_update_track_initiative_wrong_pillar(client):
 # Test UT-09: Initiative exists but belongs to another Pager → 404
 # ---------------------------------------------------------------------------
 
+
 def test_update_track_initiative_wrong_pager(client):
     """UT-09: Real initiative_id but wrong pager_id → 404."""
-    pager_id_a, pillar_id_a, initiative_id_a = _make_pager_with_pillar_and_initiative(client)
+    pager_id_a, pillar_id_a, initiative_id_a = _make_pager_with_pillar_and_initiative(
+        client
+    )
     pager_id_b, pillar_id_b, _ = _make_pager_with_pillar_and_initiative(client)
 
-    resp = client.patch(URL, json={
-        "table": "initiative",
-        "pager_id": pager_id_b,          # wrong pager
-        "pillar_id": pillar_id_b,
-        "initiative_id": initiative_id_a,  # belongs to pager_a/pillar_a
-        "track": "Track X",
-        "updated_by": "user-001",
-    })
+    resp = client.patch(
+        URL,
+        json={
+            "table": "initiative",
+            "pager_id": pager_id_b,  # wrong pager
+            "pillar_id": pillar_id_b,
+            "initiative_id": initiative_id_a,  # belongs to pager_a/pillar_a
+            "track": "Track X",
+            "updated_by": "user-001",
+        },
+    )
     assert resp.status_code == 404
 
 
@@ -1144,14 +1243,18 @@ def test_update_track_initiative_wrong_pager(client):
 # Test UT-10: Invalid table value → 422
 # ---------------------------------------------------------------------------
 
+
 def test_update_track_invalid_table(client):
     """UT-10: table value not in ['pager','pillar','initiative'] → 422."""
-    resp = client.patch(URL, json={
-        "table": "unknown_table",
-        "pager_id": "some-id",
-        "track": "Track X",
-        "updated_by": "user-001",
-    })
+    resp = client.patch(
+        URL,
+        json={
+            "table": "unknown_table",
+            "pager_id": "some-id",
+            "track": "Track X",
+            "updated_by": "user-001",
+        },
+    )
     assert resp.status_code == 422
 
 
@@ -1159,15 +1262,19 @@ def test_update_track_invalid_table(client):
 # Test UT-11: Missing pillar_id for table=pillar → 422
 # ---------------------------------------------------------------------------
 
+
 def test_update_track_missing_pillar_id(client):
     """UT-11: table=pillar with no pillar_id → 422 validation error."""
-    resp = client.patch(URL, json={
-        "table": "pillar",
-        "pager_id": "some-id",
-        # pillar_id intentionally omitted
-        "track": "Track X",
-        "updated_by": "user-001",
-    })
+    resp = client.patch(
+        URL,
+        json={
+            "table": "pillar",
+            "pager_id": "some-id",
+            # pillar_id intentionally omitted
+            "track": "Track X",
+            "updated_by": "user-001",
+        },
+    )
     assert resp.status_code == 422
 
 
@@ -1175,16 +1282,20 @@ def test_update_track_missing_pillar_id(client):
 # Test UT-12: Missing pillar_id for table=initiative → 422
 # ---------------------------------------------------------------------------
 
+
 def test_update_track_initiative_missing_pillar_id(client):
     """UT-12: table=initiative with no pillar_id → 422 validation error."""
-    resp = client.patch(URL, json={
-        "table": "initiative",
-        "pager_id": "some-id",
-        # pillar_id omitted
-        "initiative_id": "some-initiative-id",
-        "track": "Track X",
-        "updated_by": "user-001",
-    })
+    resp = client.patch(
+        URL,
+        json={
+            "table": "initiative",
+            "pager_id": "some-id",
+            # pillar_id omitted
+            "initiative_id": "some-initiative-id",
+            "track": "Track X",
+            "updated_by": "user-001",
+        },
+    )
     assert resp.status_code == 422
 
 
@@ -1192,16 +1303,20 @@ def test_update_track_initiative_missing_pillar_id(client):
 # Test UT-13: Missing initiative_id for table=initiative → 422
 # ---------------------------------------------------------------------------
 
+
 def test_update_track_initiative_missing_initiative_id(client):
     """UT-13: table=initiative with no initiative_id → 422 validation error."""
-    resp = client.patch(URL, json={
-        "table": "initiative",
-        "pager_id": "some-id",
-        "pillar_id": "some-pillar-id",
-        # initiative_id omitted
-        "track": "Track X",
-        "updated_by": "user-001",
-    })
+    resp = client.patch(
+        URL,
+        json={
+            "table": "initiative",
+            "pager_id": "some-id",
+            "pillar_id": "some-pillar-id",
+            # initiative_id omitted
+            "track": "Track X",
+            "updated_by": "user-001",
+        },
+    )
     assert resp.status_code == 422
 
 
@@ -1209,20 +1324,25 @@ def test_update_track_initiative_missing_initiative_id(client):
 # Test UT-14: Empty track → 422
 # ---------------------------------------------------------------------------
 
+
 def test_update_track_empty_track(client):
     """UT-14: Empty track string → 422 (min_length=1)."""
-    resp = client.patch(URL, json={
-        "table": "pager",
-        "pager_id": "some-id",
-        "track": "",
-        "updated_by": "user-001",
-    })
+    resp = client.patch(
+        URL,
+        json={
+            "table": "pager",
+            "pager_id": "some-id",
+            "track": "",
+            "updated_by": "user-001",
+        },
+    )
     assert resp.status_code == 422
 
 
 # ---------------------------------------------------------------------------
 # Test UT-15: Verify only the requested column changes (isolation)
 # ---------------------------------------------------------------------------
+
 
 def test_update_track_only_requested_column_changes(client):
     """UT-15: Updating pager.track must NOT change pillar_track or initiative_track."""
@@ -1234,12 +1354,15 @@ def test_update_track_only_requested_column_changes(client):
     original_init_track = original["pillars"][0]["initiatives"][0]["initiative_track"]
 
     # Update only pager.track
-    resp = client.patch(URL, json={
-        "table": "pager",
-        "pager_id": pager_id,
-        "track": "NEW PAGER TRACK",
-        "updated_by": "user-001",
-    })
+    resp = client.patch(
+        URL,
+        json={
+            "table": "pager",
+            "pager_id": pager_id,
+            "track": "NEW PAGER TRACK",
+            "updated_by": "user-001",
+        },
+    )
     assert resp.status_code == 200
 
     # Verify pager.track changed
@@ -1248,12 +1371,15 @@ def test_update_track_only_requested_column_changes(client):
 
     # Verify pillar_track and initiative_track are untouched
     assert after["pillars"][0]["pillar_track"] == original_pillar_track
-    assert after["pillars"][0]["initiatives"][0]["initiative_track"] == original_init_track
+    assert (
+        after["pillars"][0]["initiatives"][0]["initiative_track"] == original_init_track
+    )
 
 
 # ===========================================================================
 # STORAGE / IMAGE UPLOAD TEST (Single API)
 # ===========================================================================
+
 
 def test_upload_image_success(client):
     """Test uploading a single image file successfully and receiving an array of objects with image_url and image_signed_url."""
@@ -1310,7 +1436,10 @@ def test_upload_image_invalid_type_rejected(client):
     files = {"file": ("test.txt", fake_txt, "text/plain")}
     resp = client.post("/api/v1/upload", files=files)
     assert resp.status_code == 400
-    assert "not an image file" in resp.json()["detail"] or "Only image files" in resp.json()["detail"]
+    assert (
+        "not an image file" in resp.json()["detail"]
+        or "Only image files" in resp.json()["detail"]
+    )
 
 
 def test_upload_image_empty_file_rejected(client):
@@ -1321,10 +1450,10 @@ def test_upload_image_empty_file_rejected(client):
     assert "empty" in resp.json()["detail"]
 
 
-
 # ===========================================================================
 # METADATA UPSERT TESTS (POST /api/v1/metadata)
 # ===========================================================================
+
 
 def test_upsert_metadata_insert_new_market(client):
     """Test inserting metadata for a new market via POST /api/v1/metadata."""
@@ -1354,12 +1483,15 @@ def test_upsert_metadata_insert_new_market(client):
 def test_upsert_metadata_update_existing_market(client):
     """Test updating existing market metadata via POST /api/v1/metadata."""
     # First create Germany
-    client.post("/api/v1/metadata", json={
-        "market": "Germany",
-        "retailer": ["REWE"],
-        "channel": ["Retail"],
-        "category": ["Category A"],
-    })
+    client.post(
+        "/api/v1/metadata",
+        json={
+            "market": "Germany",
+            "retailer": ["REWE"],
+            "channel": ["Retail"],
+            "category": ["Category A"],
+        },
+    )
 
     # Now update Germany with new arrays
     update_payload = {
@@ -1450,32 +1582,124 @@ def test_get_metadata_items_returns_market_keyed_option_objects(client, db):
     """Test GET /api/v1/metadata-items returns value/label pairs in the legacy market-keyed format."""
     from app.models.metadata_item import MetadataItem
 
-    db.add(MetadataItem(
-        market="Belgium",
-        group_name="retailer",
-        key_name="retailer",
-        value="Carrefour",
-        label="Carrefour",
-        sort_order=1,
-        is_active=True,
-    ))
-    db.add(MetadataItem(
-        market="Belgium",
-        group_name="channel",
-        key_name="channel",
-        value="Supermarket",
-        label="Supermarket",
-        sort_order=1,
-        is_active=True,
-    ))
+    db.add(
+        MetadataItem(
+            market="Belgium",
+            group_name="retailer",
+            key_name="retailer",
+            value="Carrefour",
+            label="Carrefour",
+            sort_order=1,
+            is_active=True,
+        )
+    )
+    db.add(
+        MetadataItem(
+            market="Belgium",
+            group_name="channel",
+            key_name="channel",
+            value="Supermarket",
+            label="Supermarket",
+            sort_order=1,
+            is_active=True,
+        )
+    )
     db.commit()
 
     resp = client.get("/api/v1/metadata-items?market=Belgium")
     assert resp.status_code == 200
     payload = resp.json()
     assert "Belgium" in payload
-    assert payload["Belgium"]["retailer"][0] == {"value": "Carrefour", "label": "Carrefour"}
-    assert payload["Belgium"]["channel"][0] == {"value": "Supermarket", "label": "Supermarket"}
+    assert payload["Belgium"]["retailer"][0] == {
+        "value": "Carrefour",
+        "label": "Carrefour",
+    }
+    assert payload["Belgium"]["channel"][0] == {
+        "value": "Supermarket",
+        "label": "Supermarket",
+    }
+
+
+def test_metadata_items_includes_campaigns_from_campaign_table(client, db):
+    """GET /api/v1/metadata-items campaign list comes from the campaign table.
+
+    The dropdown uses campaign_name as both value and label. A metadata_items
+    campaign row does not add or rename that option. Other groups still come
+    from metadata_items.
+    """
+    from app.models.campaign import Campaign
+    from app.models.metadata_item import MetadataItem
+    from app.utils.helpers import generate_uuid, utcnow
+
+    db.add(
+        MetadataItem(
+            market="Belgium",
+            group_name="retailer",
+            key_name="retailer",
+            value="Carrefour",
+            label="Carrefour",
+            sort_order=1,
+            is_active=True,
+        )
+    )
+    db.add(
+        MetadataItem(
+            market="Belgium",
+            group_name="campaign",
+            key_name="campaign",
+            value="Metadata Only Promo",
+            label="Metadata Only Label",
+            sort_order=1,
+            is_active=True,
+        )
+    )
+    db.add_all(
+        [
+            Campaign(
+                campaign_id=generate_uuid(),
+                market="Belgium",
+                campaign_name="Spring Promo",
+                created_by="tester",
+                created_at=utcnow(),
+            ),
+            Campaign(
+                campaign_id=generate_uuid(),
+                market="Belgium",
+                campaign_name="New Festive 2026",
+                created_by="tester",
+                created_at=utcnow(),
+            ),
+            Campaign(
+                campaign_id=generate_uuid(),
+                market="Portugal",
+                campaign_name="Porto Push",
+                created_by="tester",
+                created_at=utcnow(),
+            ),
+        ]
+    )
+    db.commit()
+
+    resp = client.get("/api/v1/metadata-items?market=Belgium&market=Portugal")
+    assert resp.status_code == 200
+    payload = resp.json()
+
+    belgium_campaigns = payload["Belgium"]["campaign"]
+    assert {"value": "Spring Promo", "label": "Spring Promo"} in belgium_campaigns
+    assert {
+        "value": "New Festive 2026",
+        "label": "New Festive 2026",
+    } in belgium_campaigns
+    assert {
+        "value": "Metadata Only Promo",
+        "label": "Metadata Only Label",
+    } not in belgium_campaigns
+    assert payload["Belgium"]["retailer"][0]["value"] == "Carrefour"
+
+    assert payload["Portugal"]["campaign"] == [
+        {"value": "Porto Push", "label": "Porto Push"}
+    ]
+    assert payload["Portugal"]["retailer"] == []
 
 
 def test_metadata_upsert_syncs_metadata_items_for_legacy_compatibility(client, db):
@@ -1497,7 +1721,13 @@ def test_metadata_upsert_syncs_metadata_items_for_legacy_compatibility(client, d
     items = db.query(MetadataItem).filter(MetadataItem.market == "Germany").all()
     by_group = {}
     for row in items:
-        if row.group_name == row.key_name and row.group_name in {"retailer", "channel", "category", "accountable_team", "pillar_kpi_1"}:
+        if row.group_name == row.key_name and row.group_name in {
+            "retailer",
+            "channel",
+            "category",
+            "accountable_team",
+            "pillar_kpi_1",
+        }:
             by_group.setdefault(row.group_name, {})[row.value] = row.label
     assert by_group["retailer"]["Aldi"] == "Aldi"
     assert by_group["channel"]["Supermarket"] == "Supermarket"
@@ -1508,35 +1738,37 @@ def test_metadata_items_lookup_returns_value_label_map(client, db):
     """GET /api/v1/metadata-items/lookup returns canonical value->label mapping for existing records."""
     from app.models.metadata_item import MetadataItem
 
-    db.add_all([
-        MetadataItem(
-            market="Belgium",
-            group_name="retailer",
-            key_name="retailer",
-            value="Carrefour",
-            label="Carrefour",
-            sort_order=1,
-            is_active=True,
-        ),
-        MetadataItem(
-            market="Belgium",
-            group_name="retailer",
-            key_name="retailer",
-            value="Delhaize",
-            label="Delhaize",
-            sort_order=2,
-            is_active=True,
-        ),
-        MetadataItem(
-            market="Belgium",
-            group_name="channel",
-            key_name="channel",
-            value="Supermarket",
-            label="Supermarket",
-            sort_order=1,
-            is_active=True,
-        ),
-    ])
+    db.add_all(
+        [
+            MetadataItem(
+                market="Belgium",
+                group_name="retailer",
+                key_name="retailer",
+                value="Carrefour",
+                label="Carrefour",
+                sort_order=1,
+                is_active=True,
+            ),
+            MetadataItem(
+                market="Belgium",
+                group_name="retailer",
+                key_name="retailer",
+                value="Delhaize",
+                label="Delhaize",
+                sort_order=2,
+                is_active=True,
+            ),
+            MetadataItem(
+                market="Belgium",
+                group_name="channel",
+                key_name="channel",
+                value="Supermarket",
+                label="Supermarket",
+                sort_order=1,
+                is_active=True,
+            ),
+        ]
+    )
     db.commit()
 
     resp = client.get("/api/v1/metadata-items/lookup?market=Belgium")
@@ -1551,44 +1783,46 @@ def test_get_pager_returns_metadata_labels_for_legacy_values(client, db):
     """GET /api/v1/pagers/{id} resolves saved values to the current label in the API response."""
     from app.models.metadata_item import MetadataItem
 
-    db.add_all([
-        MetadataItem(
-            market="India",
-            group_name="retailer",
-            key_name="retailer",
-            value="South",
-            label="South Retailer",
-            sort_order=1,
-            is_active=True,
-        ),
-        MetadataItem(
-            market="India",
-            group_name="channel",
-            key_name="channel",
-            value="Retail",
-            label="Retail Channel",
-            sort_order=1,
-            is_active=True,
-        ),
-        MetadataItem(
-            market="India",
-            group_name="campaign",
-            key_name="campaign",
-            value="Campaign 2026",
-            label="Campaign 2026 - Updated",
-            sort_order=1,
-            is_active=True,
-        ),
-        MetadataItem(
-            market="India",
-            group_name="pillar_kpi_1",
-            key_name="pillar_kpi_1",
-            value="KPI",
-            label="KPI Label",
-            sort_order=1,
-            is_active=True,
-        ),
-    ])
+    db.add_all(
+        [
+            MetadataItem(
+                market="India",
+                group_name="retailer",
+                key_name="retailer",
+                value="South",
+                label="South Retailer",
+                sort_order=1,
+                is_active=True,
+            ),
+            MetadataItem(
+                market="India",
+                group_name="channel",
+                key_name="channel",
+                value="Retail",
+                label="Retail Channel",
+                sort_order=1,
+                is_active=True,
+            ),
+            MetadataItem(
+                market="India",
+                group_name="campaign",
+                key_name="campaign",
+                value="Campaign 2026",
+                label="Campaign 2026 - Updated",
+                sort_order=1,
+                is_active=True,
+            ),
+            MetadataItem(
+                market="India",
+                group_name="pillar_kpi_1",
+                key_name="pillar_kpi_1",
+                value="KPI",
+                label="KPI Label",
+                sort_order=1,
+                is_active=True,
+            ),
+        ]
+    )
     db.commit()
 
     payload = {
@@ -1680,7 +1914,9 @@ def test_update_pager_with_published_fields(client):
 def test_pager_response_includes_image_signed_url(client):
     """Test that GET /api/v1/pagers and GET /api/v1/pagers/{id} include image_signed_url at both pager and initiative levels."""
     payload = _minimal_pager()
-    payload["image_url"] = "https://storage.googleapis.com/test-bucket/images/banner.png"
+    payload["image_url"] = (
+        "https://storage.googleapis.com/test-bucket/images/banner.png"
+    )
     payload["pillars"] = [
         {
             "pillar_number": 1,
@@ -1703,7 +1939,10 @@ def test_pager_response_includes_image_signed_url(client):
     pager_id = data["pager_id"]
     assert "image_url" in data
     assert "image_signed_url" in data
-    assert data["image_url"] == "https://storage.googleapis.com/test-bucket/images/banner.png"
+    assert (
+        data["image_url"]
+        == "https://storage.googleapis.com/test-bucket/images/banner.png"
+    )
     assert isinstance(data["image_signed_url"], str)
 
     # Verify initiative level image_signed_url (returns list, empty list if signing is inactive)
@@ -1720,14 +1959,20 @@ def test_pager_response_includes_image_signed_url(client):
     assert len(matched) == 1
     assert "image_url" in matched[0]
     assert "image_signed_url" in matched[0]
-    assert matched[0]["image_url"] == "https://storage.googleapis.com/test-bucket/images/banner.png"
+    assert (
+        matched[0]["image_url"]
+        == "https://storage.googleapis.com/test-bucket/images/banner.png"
+    )
     assert isinstance(matched[0]["image_signed_url"], str)
 
     # Test GET /api/v1/pagers/{pager_id}
     get_resp = client.get(f"/api/v1/pagers/{pager_id}")
     assert get_resp.status_code == 200
     pager_detail = get_resp.json()
-    assert pager_detail["image_url"] == "https://storage.googleapis.com/test-bucket/images/banner.png"
+    assert (
+        pager_detail["image_url"]
+        == "https://storage.googleapis.com/test-bucket/images/banner.png"
+    )
     assert "image_signed_url" in pager_detail
     assert isinstance(pager_detail["image_signed_url"], str)
 
@@ -1763,7 +2008,10 @@ def test_common_get_signed_url_function(monkeypatch):
     monkeypatch.setattr(storage_service, "bucket", None)
     monkeypatch.setattr(storage_service, "_get_client", lambda: MockClient())
     signed = get_signed_url("images/sample.jpg")
-    assert signed == "https://storage.googleapis.com/test-bucket/images/sample.jpg?X-Goog-Signature=valid123"
+    assert (
+        signed
+        == "https://storage.googleapis.com/test-bucket/images/sample.jpg?X-Goog-Signature=valid123"
+    )
 
 
 def test_gcp_storage_module_exports():
@@ -1828,6 +2076,7 @@ def test_get_signed_url_direct_name():
     res = get_signed_url("images/sample_direct.png")
     assert isinstance(res, str)
 
+
 def test_create_pager_with_created_by_role(client, db):
     """Test POST /api/v1/pagers handles created_by_role and persists to pager & pager_log."""
     payload = _minimal_pager()
@@ -1847,6 +2096,7 @@ def test_create_pager_with_created_by_role(client, db):
 
     # Verify pager_log table
     from app.models.pager_log import PagerLog
+
     log = db.query(PagerLog).filter(PagerLog.pager_id == pager_id).first()
     assert log is not None
     assert log.created_by_role == "Admin"
@@ -1860,6 +2110,7 @@ def test_create_pager_without_created_by_role(client):
     data = resp.json()
     assert data.get("created_by_role") is None
 
+
 def test_action_log_creation(db):
     """Test creating an ActionLog record with GUID id, pager_id, user_email, role, market, date_time, and action."""
     from app.models.action_log import ActionLog
@@ -1871,7 +2122,7 @@ def test_action_log_creation(db):
         user_email="auditor@example.com",
         role="Admin",
         market="India",
-        action="Created new national one-pager template"
+        action="Created new national one-pager template",
     )
     db.add(action_log)
     db.commit()
@@ -1965,10 +2216,7 @@ def test_api_user_details_csv_upsert(client):
 def test_api_get_user_details(client):
     """Test GET /api/v1/user-tracking/user-details by query param and path param."""
     # Seed user via CSV upload
-    csv_content = (
-        "email_id,role,market\n"
-        "clara@example.com,Country Manager,Germany\n"
-    )
+    csv_content = "email_id,role,market\n" "clara@example.com,Country Manager,Germany\n"
     upload_resp = client.post(
         "/api/v1/user-tracking/user-details/upload-csv",
         files={"file": ("clara.csv", csv_content.encode("utf-8"), "text/csv")},
@@ -1986,13 +2234,7 @@ def test_api_get_user_details(client):
     assert data["last_updated_at"] is not None
 
     # 2. Not found returns 404
-    resp_404 = client.get("/api/v1/user-tracking/user-details?email=nonexistent@example.com")
+    resp_404 = client.get(
+        "/api/v1/user-tracking/user-details?email=nonexistent@example.com"
+    )
     assert resp_404.status_code == 404
-
-
-
-
-
-
-
-

@@ -96,7 +96,9 @@ type NationalPreviewDocumentProps = {
 function PreviewField({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex min-w-0 items-baseline justify-between gap-3 sm:block sm:px-4 sm:first:pl-0">
-      <p className="shrink-0 text-xs font-medium text-muted-foreground">{label}</p>
+      <p className="shrink-0 text-xs font-medium text-muted-foreground">
+        {label}
+      </p>
       <PreviewWrappedText
         text={value || "—"}
         className="min-w-0 flex-1 text-right text-sm font-semibold text-foreground sm:mt-0.5 sm:flex-none sm:text-left"
@@ -161,175 +163,175 @@ export function NationalPreviewDocument({
 
         <div className="flex w-full shrink-0 flex-wrap items-center gap-x-3 gap-y-1 text-left land:flex-nowrap land:flex-row-reverse land:justify-start land:text-right wide:w-auto wide:flex-col wide:flex-nowrap wide:items-end wide:gap-1 wide:text-right">
           <div className="order-2 ml-auto sm:order-none sm:ml-0">
-          {moreOptionsEnabled ? (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button
-                  type="button"
-                  className="inline-flex cursor-pointer items-center gap-1 text-sm font-medium text-foreground hover:text-primary"
-                >
-                  More Options
-                  <MoreVertical className="size-4" />
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="min-w-40 p-0">
-                {onTrack ? (
-                  <>
-                    <DropdownMenuItem
-                      className="cursor-pointer rounded-none px-3 py-2"
-                      onClick={onTrack}
-                    >
-                      <Target className="size-4" />
-                      Track
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator className="m-0" />
-                  </>
-                ) : null}
-                {onExport ? (
-                  <>
-                    <DropdownMenuItem
-                      className="cursor-pointer rounded-none px-3 py-2"
-                      onClick={onExport}
-                    >
-                      <Share2 className="size-4" />
-                      Export
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator className="m-0" />
-                  </>
-                ) : null}
-                {showArchive ? (
-                  <>
-                    <DropdownMenuItem
-                      disabled={!canEdit}
-                      title={
-                        canEdit
-                          ? undefined
-                          : "Only the owner can archive this one-pager"
-                      }
-                      className="cursor-pointer rounded-none px-3 py-2"
-                      onClick={() => {
-                        if (!canEdit) return;
-                        onArchive?.();
-                      }}
-                    >
-                      <Archive className="size-4" />
-                      Archive
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator className="m-0" />
-                  </>
-                ) : null}
-                {showRestore ? (
-                  <>
-                    <DropdownMenuItem
-                      disabled={!canEdit}
-                      title={
-                        canEdit
-                          ? undefined
-                          : "Only the owner can restore this one-pager"
-                      }
-                      className="cursor-pointer rounded-none px-3 py-2"
-                      onClick={() => {
-                        if (!canEdit) return;
-                        onRestore?.();
-                      }}
-                    >
-                      <RotateCcw className="size-4" />
-                      Restore
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator className="m-0" />
-                  </>
-                ) : null}
-                {showEdit && status === "PUBLISHED" ? (
-                  <>
-                    <DropdownMenuItem
-                      disabled={!canEdit}
-                      title={
-                        canEdit
-                          ? undefined
-                          : "Only the owner can edit this one-pager"
-                      }
-                      className="cursor-pointer rounded-none px-3 py-2"
-                      onClick={() => {
-                        if (!canEdit) return;
-                        onEdit?.();
-                      }}
-                    >
-                      <Pencil className="size-4" />
-                      Edit &amp; Replace
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator className="m-0" />
-                    <DropdownMenuItem
-                      disabled={!canEdit}
-                      title={
-                        canEdit
-                          ? undefined
-                          : "Only the owner can edit this one-pager"
-                      }
-                      className="cursor-pointer rounded-none px-3 py-2"
-                      onClick={() => {
-                        if (!canEdit) return;
-                        onCreateCopy?.();
-                      }}
-                    >
-                      <Copy className="size-4" />
-                      Create a copy
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator className="m-0" />
-                  </>
-                ) : null}
-                {showEdit && status === "DRAFT" ? (
-                  <>
-                    <DropdownMenuItem
-                      disabled={!canEdit}
-                      title={
-                        canEdit
-                          ? undefined
-                          : "Only the owner can edit this one-pager"
-                      }
-                      className="cursor-pointer rounded-none px-3 py-2"
-                      onClick={() => {
-                        if (!canEdit) return;
-                        onEdit?.();
-                      }}
-                    >
-                      <Pencil className="size-4" />
-                      Edit
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator className="m-0" />
-                  </>
-                ) : null}
-                {/* TODO: Real FastAPI DELETE is dispatched by parents via onDelete.
-                    Keep destructive styling + owner-disabled behavior. */}
-                {canModify ? (
-                  <DropdownMenuItem
-                    variant="destructive"
-                    disabled={!canDelete}
-                    title={
-                      canDelete
-                        ? undefined
-                        : "Only the owner can delete this one-pager"
-                    }
-                    className="cursor-pointer rounded-none px-3 py-2"
-                    onClick={() => {
-                      if (!canDelete) return;
-                      onDelete?.();
-                    }}
+            {moreOptionsEnabled ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    className="inline-flex cursor-pointer items-center gap-1 text-sm font-medium text-foreground hover:text-primary"
                   >
-                    <Trash2 className="size-4" />
-                    Delete
-                  </DropdownMenuItem>
-                ) : null}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          ) : (
-            <span
-              aria-disabled="true"
-              className="inline-flex cursor-not-allowed items-center gap-1 text-sm font-medium text-muted-foreground opacity-50"
-            >
-              More Options
-              <MoreVertical className="size-4" />
-            </span>
-          )}
+                    More Options
+                    <MoreVertical className="size-4" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="min-w-40 p-0">
+                  {onTrack ? (
+                    <>
+                      <DropdownMenuItem
+                        className="cursor-pointer rounded-none px-3 py-2"
+                        onClick={onTrack}
+                      >
+                        <Target className="size-4" />
+                        Track
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator className="m-0" />
+                    </>
+                  ) : null}
+                  {onExport ? (
+                    <>
+                      <DropdownMenuItem
+                        className="cursor-pointer rounded-none px-3 py-2"
+                        onClick={onExport}
+                      >
+                        <Share2 className="size-4" />
+                        Export
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator className="m-0" />
+                    </>
+                  ) : null}
+                  {showArchive ? (
+                    <>
+                      <DropdownMenuItem
+                        disabled={!canEdit}
+                        title={
+                          canEdit
+                            ? undefined
+                            : "Only the owner can archive this one-pager"
+                        }
+                        className="cursor-pointer rounded-none px-3 py-2"
+                        onClick={() => {
+                          if (!canEdit) return;
+                          onArchive?.();
+                        }}
+                      >
+                        <Archive className="size-4" />
+                        Archive
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator className="m-0" />
+                    </>
+                  ) : null}
+                  {showRestore ? (
+                    <>
+                      <DropdownMenuItem
+                        disabled={!canEdit}
+                        title={
+                          canEdit
+                            ? undefined
+                            : "Only the owner can restore this one-pager"
+                        }
+                        className="cursor-pointer rounded-none px-3 py-2"
+                        onClick={() => {
+                          if (!canEdit) return;
+                          onRestore?.();
+                        }}
+                      >
+                        <RotateCcw className="size-4" />
+                        Restore
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator className="m-0" />
+                    </>
+                  ) : null}
+                  {showEdit && status === "PUBLISHED" ? (
+                    <>
+                      <DropdownMenuItem
+                        disabled={!canEdit}
+                        title={
+                          canEdit
+                            ? undefined
+                            : "Only the owner can edit this one-pager"
+                        }
+                        className="cursor-pointer rounded-none px-3 py-2"
+                        onClick={() => {
+                          if (!canEdit) return;
+                          onEdit?.();
+                        }}
+                      >
+                        <Pencil className="size-4" />
+                        Edit &amp; Replace
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator className="m-0" />
+                      <DropdownMenuItem
+                        disabled={!canEdit}
+                        title={
+                          canEdit
+                            ? undefined
+                            : "Only the owner can edit this one-pager"
+                        }
+                        className="cursor-pointer rounded-none px-3 py-2"
+                        onClick={() => {
+                          if (!canEdit) return;
+                          onCreateCopy?.();
+                        }}
+                      >
+                        <Copy className="size-4" />
+                        Create a copy
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator className="m-0" />
+                    </>
+                  ) : null}
+                  {showEdit && status === "DRAFT" ? (
+                    <>
+                      <DropdownMenuItem
+                        disabled={!canEdit}
+                        title={
+                          canEdit
+                            ? undefined
+                            : "Only the owner can edit this one-pager"
+                        }
+                        className="cursor-pointer rounded-none px-3 py-2"
+                        onClick={() => {
+                          if (!canEdit) return;
+                          onEdit?.();
+                        }}
+                      >
+                        <Pencil className="size-4" />
+                        Edit
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator className="m-0" />
+                    </>
+                  ) : null}
+                  {/* TODO: Real FastAPI DELETE is dispatched by parents via onDelete.
+                    Keep destructive styling + owner-disabled behavior. */}
+                  {canModify ? (
+                    <DropdownMenuItem
+                      variant="destructive"
+                      disabled={!canDelete}
+                      title={
+                        canDelete
+                          ? undefined
+                          : "Only the owner can delete this one-pager"
+                      }
+                      className="cursor-pointer rounded-none px-3 py-2"
+                      onClick={() => {
+                        if (!canDelete) return;
+                        onDelete?.();
+                      }}
+                    >
+                      <Trash2 className="size-4" />
+                      Delete
+                    </DropdownMenuItem>
+                  ) : null}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <span
+                aria-disabled="true"
+                className="inline-flex cursor-not-allowed items-center gap-1 text-sm font-medium text-muted-foreground opacity-50"
+              >
+                More Options
+                <MoreVertical className="size-4" />
+              </span>
+            )}
           </div>
 
           <Badge

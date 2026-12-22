@@ -1,6 +1,12 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronLeft, FileInput, LayoutGrid, MapPin, Store } from "lucide-react";
+import {
+  ChevronLeft,
+  FileInput,
+  LayoutGrid,
+  MapPin,
+  Store,
+} from "lucide-react";
 
 import { ImportFromNationalPicker } from "@/components/landing/ImportFromNationalPicker";
 import {
@@ -35,9 +41,7 @@ function isImportFilterLayer(target: EventTarget | null) {
   return (
     target instanceof Element &&
     Boolean(
-      target.closest(
-        "[data-import-filter-sheet], [data-slot=popover-content]",
-      ),
+      target.closest("[data-import-filter-sheet], [data-slot=popover-content]"),
     )
   );
 }
@@ -130,7 +134,7 @@ export function CreateOnePagerModal({
                 >
                   <ChevronLeft className="size-5" />
                 </button>
-                <span className="min-w-0 truncate">
+                <span className="min-w-0 mt-0.5 truncate">
                   {step === "import"
                     ? "Import from National"
                     : "Retailer One Pager"}

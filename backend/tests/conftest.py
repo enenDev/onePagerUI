@@ -26,9 +26,7 @@ test_engine = create_engine(
     connect_args={"check_same_thread": False},
 )
 
-TestSessionLocal = sessionmaker(
-    autocommit=False, autoflush=False, bind=test_engine
-)
+TestSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=test_engine)
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -36,6 +34,7 @@ def create_test_tables():
     """Create all tables once for the entire test session."""
     # Import models so they register with Base
     from app.models import Pager, Pillar, PillarInitiative, Metadata, Campaign  # noqa
+
     Base.metadata.create_all(bind=test_engine)
     yield
     Base.metadata.drop_all(bind=test_engine)
@@ -66,7 +65,9 @@ def client(db):
             pass
 
     app.dependency_overrides[get_db] = override_get_db
-    app.dependency_overrides[verify_bearer_token] = lambda: {"email": "tester@unilever.com"}
+    app.dependency_overrides[verify_bearer_token] = lambda: {
+        "email": "tester@unilever.com"
+    }
     with TestClient(app, raise_server_exceptions=True) as c:
         yield c
     app.dependency_overrides.clear()
@@ -84,7 +85,9 @@ def mock_storage_for_tests(monkeypatch):
     mock_bucket = MagicMock()
     mock_blob = MagicMock()
     mock_bucket.blob.return_value = mock_blob
-    mock_blob.generate_signed_url.return_value = "https://storage.googleapis.com/test-bucket/images/test.png?signed=true"
+    mock_blob.generate_signed_url.return_value = (
+        "https://storage.googleapis.com/test-bucket/images/test.png?signed=true"
+    )
 
     orig_bucket = storage_service.bucket
     orig_bucket_name = storage_service.bucket_name

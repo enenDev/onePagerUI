@@ -343,6 +343,95 @@ METADATA_ROWS = [
             "2027": "2027",
         },
     },
+    {
+        "market": "South Africa",
+        "retailer": {
+            "Shoprite": "Shoprite",
+            "Checkers": "Checkers",
+            "Checkers Hyper": "Checkers Hyper",
+            "Usave": "Usave",
+            "Pick n Pay": "Pick n Pay",
+            "PNP Hyper": "PNP Hyper",
+            "PNP Family": "PNP Family",
+            "Boxer": "Boxer",
+            "Woolworths": "Woolworths",
+            "SPAR": "SPAR",
+            "OK": "OK",
+            "Clicks": "Clicks",
+            "Dis-Chem": "Dis-Chem",
+            "Amazon": "Amazon",
+            "Takealot": "Takealot",
+            "Shoprite Sixty60": "Shoprite Sixty60",
+            "Pick n Pay asap!": "Pick n Pay asap!",
+            "Woolworths Online": "Woolworths Online",
+            "Clicks Online": "Clicks Online",
+            "Dis-Chem Online": "Dis-Chem Online",
+            "Makro": "Makro",
+        },
+        "channel": {
+            "Modern Trade": "Modern Trade",
+            "eCommerce": "eCommerce",
+            "Traditional Trade": "Traditional Trade",
+            "Health & Beauty": "Health & Beauty",
+            "Convenience": "Convenience",
+        },
+        "category": {
+            "Deodorants": "Deodorants",
+            "Skin Cleansing": "Skin Cleansing",
+            "Hand & Body": "Hand & Body",
+            "Seasonings": "Seasonings",
+            "Soups": "Soups",
+            "Bouillons": "Bouillons",
+            "Fabric Cleaning": "Fabric Cleaning",
+            "Home & Hygiene": "Home & Hygiene",
+            "Fabric Enhancers": "Fabric Enhancers",
+        },
+        "accountable_team": {
+            "CSP": "CSP",
+            "CBD": "CBD",
+            "NAM": "NAM",
+            "DCOM": "DCOM",
+            "SC": "SC",
+            "CX": "CX",
+            "UFS": "UFS",
+            "SHOP": "SHOP",
+            "BRND": "BRND",
+            "CMI": "CMI",
+            "FIN": "FIN",
+            "DATA": "DATA",
+            "GDT": "GDT",
+            "OPS": "OPS",
+            "PROC": "PROC",
+            "CDE": "CDE",
+        },
+        "pillar_kpi_1": {
+            "Linear Share of Shelf": "Linear Share of Shelf",
+            "SPI": "SPI",
+            "Share at eye-level": "Share at eye-level",
+            "TDP Share": "% TO winning TDP Share",
+            "Share of Assortment": "Share of Assortment",
+        },
+        "pillar_kpi_2": {
+            "Share of POSM at Home Shelf": "Share of POSM at Home Shelf",
+            "Unmissable asset design score": "POSM design score",
+        },
+        "pillar_kpi_3": {
+            "# Features and Displays": "% of Visited Stores having Secondary Placements",
+            "Promo Execution": "Promo Execution",
+        },
+        "pillar_kpi_4": {
+            "Content Compliance": "Content Compliance",
+            "First-Page Search Result": "First-Page Search Result",
+        },
+        "pillar_kpi_5": {"OSA": "OSA", "OLA": "OLA"},
+        "business_group": {
+            "Personal Care": "Personal Care",
+            "Beauty & Wellbeing": "Beauty & Wellbeing",
+            "Foods": "Foods",
+            "Home Care": "Home Care",
+        },
+        "year": {"2026": "2026", "2027": "2027"},
+    },
 ]
 
 
@@ -356,6 +445,7 @@ def seed_metadata(db: Session) -> None:
         db.add(Metadata(**row))
     db.flush()
     print(f"  + Seeded {len(METADATA_ROWS)} metadata rows")
+
 
 def seed_metadata_items(db: Session) -> None:
     group_order = [
@@ -378,13 +468,17 @@ def seed_metadata_items(db: Session) -> None:
         for group_name in group_order:
             value_label_map = row.get(group_name, {}) or {}
             for sort_order, (value, label) in enumerate(value_label_map.items()):
-                existing = db.query(MetadataItem).filter(
-                    # unique key for table
-                    MetadataItem.market == market,
-                    MetadataItem.group_name == group_name,
-                    MetadataItem.key_name == group_name,
-                    MetadataItem.value == value,
-                ).first()
+                existing = (
+                    db.query(MetadataItem)
+                    .filter(
+                        # unique key for table
+                        MetadataItem.market == market,
+                        MetadataItem.group_name == group_name,
+                        MetadataItem.key_name == group_name,
+                        MetadataItem.value == value,
+                    )
+                    .first()
+                )
                 if existing:
                     if existing.label != label:
                         existing.label = label
@@ -500,4 +594,3 @@ def run_seed() -> None:
 
 if __name__ == "__main__":
     run_seed()
- 

@@ -45,6 +45,7 @@ class DashboardFilterRequest(BaseModel):
 # Common Breakdown Models
 # ---------------------------------------------------------------------------
 
+
 class CountWithRoles(BaseModel):
     total: int = 0
     by_role: Dict[str, int] = Field(default_factory=dict)
@@ -58,7 +59,9 @@ class RateWithRoles(BaseModel):
 class MarketRateItem(BaseModel):
     market: str
     provisioned_users: int = 0
-    active_users: int = 0  # Represents onboarded / engaged / adopted users for the respective section
+    active_users: int = (
+        0  # Represents onboarded / engaged / adopted users for the respective section
+    )
     rate: Optional[float] = None
     roles: Dict[str, Optional[float]] = Field(default_factory=dict)
     # Onboarded user counts per role for this market. Only the onboarding API fills this.
@@ -69,6 +72,7 @@ class MarketRateItem(BaseModel):
 # ---------------------------------------------------------------------------
 # API 1: Funnel Response
 # ---------------------------------------------------------------------------
+
 
 class FunnelResponse(BaseModel):
     provisioned_users: CountWithRoles
@@ -81,6 +85,7 @@ class FunnelResponse(BaseModel):
 # API 2: Onboarding Response
 # ---------------------------------------------------------------------------
 
+
 class OnboardingResponse(BaseModel):
     by_market: List[MarketRateItem] = Field(default_factory=list)
     onboarded_users: CountWithRoles
@@ -91,6 +96,7 @@ class OnboardingResponse(BaseModel):
 # ---------------------------------------------------------------------------
 # API 3: Engagement Response
 # ---------------------------------------------------------------------------
+
 
 class EngagementResponse(BaseModel):
     by_market: List[MarketRateItem] = Field(default_factory=list)
@@ -103,6 +109,7 @@ class EngagementResponse(BaseModel):
 # API 4: Adoption Response
 # ---------------------------------------------------------------------------
 
+
 class AdoptionResponse(BaseModel):
     by_market: List[MarketRateItem] = Field(default_factory=list)
     adopted_users: CountWithRoles
@@ -114,6 +121,7 @@ class AdoptionResponse(BaseModel):
 # ---------------------------------------------------------------------------
 # API 5: Coverage grid
 # ---------------------------------------------------------------------------
+
 
 class CoverageChannelGroup(BaseModel):
     channel: str

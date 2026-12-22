@@ -5,11 +5,11 @@ Revises: 8509ef619368
 Create Date: 2026-11-05 00:30:00.000000
 
 """
+
 from typing import Sequence, Union
 
 from alembic import op
 import sqlalchemy as sa
-
 
 revision: str = "a7d4c2e91b06"
 down_revision: Union[str, None] = "8509ef619368"
@@ -35,7 +35,9 @@ def upgrade() -> None:
             name="uq_coverage_mapping_market_parent_child",
         ),
     )
-    op.create_index("ix_coverage_mapping_market", "coverage_mapping", ["market"], unique=False)
+    op.create_index(
+        "ix_coverage_mapping_market", "coverage_mapping", ["market"], unique=False
+    )
     op.create_index(
         "ix_coverage_mapping_parent_type",
         "coverage_mapping",

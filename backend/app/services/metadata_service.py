@@ -49,7 +49,9 @@ class MetadataService:
         return out
 
     @staticmethod
-    def _to_option_items_from_rows(rows: Optional[List[MetadataItem]]) -> List[MetadataOptionItem]:
+    def _to_option_items_from_rows(
+        rows: Optional[List[MetadataItem]],
+    ) -> List[MetadataOptionItem]:
         if not rows:
             return []
 
@@ -98,13 +100,17 @@ class MetadataService:
             retailer_list = meta.retailer if isinstance(meta.retailer, list) else []
             channel_list = meta.channel if isinstance(meta.channel, list) else []
             category_list = meta.category if isinstance(meta.category, list) else []
-            acc_team_list = meta.accountable_team if isinstance(meta.accountable_team, list) else []
+            acc_team_list = (
+                meta.accountable_team if isinstance(meta.accountable_team, list) else []
+            )
             pk1_list = meta.pillar_kpi_1 if isinstance(meta.pillar_kpi_1, list) else []
             pk2_list = meta.pillar_kpi_2 if isinstance(meta.pillar_kpi_2, list) else []
             pk3_list = meta.pillar_kpi_3 if isinstance(meta.pillar_kpi_3, list) else []
             pk4_list = meta.pillar_kpi_4 if isinstance(meta.pillar_kpi_4, list) else []
             pk5_list = meta.pillar_kpi_5 if isinstance(meta.pillar_kpi_5, list) else []
-            bg_list = meta.business_group if isinstance(meta.business_group, list) else []
+            bg_list = (
+                meta.business_group if isinstance(meta.business_group, list) else []
+            )
             yr_list = meta.year if isinstance(meta.year, list) else []
             campaign_list = campaigns_by_market.get(m_name, [])
 
@@ -148,22 +154,32 @@ class MetadataService:
     ) -> Dict[str, MetadataItemMarketResponse]:
         """
         Return metadata_items in the normalized form for /api/v1/metadata-items.
-        This contract is intentionally separate from the legacy metadata API.
+        Campaign options come only from the campaign table, using the same
+        name list as get_cascading_filters. Other groups stay on metadata_items.
         """
-        stmt = select(MetadataItem).where(MetadataItem.is_active.is_(True))
+        flattened_markets: List[str] = []
         if markets:
-            flattened_markets = []
             for market in markets:
                 if not market:
                     continue
-                flattened_markets.extend([x.strip() for x in str(market).split(",") if x.strip()])
-            if flattened_markets:
-                stmt = stmt.where(MetadataItem.market.in_(flattened_markets))
+                flattened_markets.extend(
+                    [x.strip() for x in str(market).split(",") if x.strip()]
+                )
+
+        stmt = select(MetadataItem).where(MetadataItem.is_active.is_(True))
+        if flattened_markets:
+            stmt = stmt.where(MetadataItem.market.in_(flattened_markets))
 
         rows = db.scalars(stmt).all()
         grouped: Dict[str, Dict[str, List[MetadataItem]]] = {}
         for row in rows:
-            grouped.setdefault(row.market, {}).setdefault(row.group_name, []).append(row)
+            grouped.setdefault(row.market, {}).setdefault(row.group_name, []).append(
+                row
+            )
+
+        campaigns_by_market = campaign_repository.get_campaign_names_by_market(
+            db, market=flattened_markets or None
+        )
 
         response: Dict[str, MetadataItemMarketResponse] = {}
         for market, groups in grouped.items():
@@ -171,15 +187,39 @@ class MetadataService:
                 retailer=self._to_option_items_from_rows(groups.get("retailer", [])),
                 channel=self._to_option_items_from_rows(groups.get("channel", [])),
                 category=self._to_option_items_from_rows(groups.get("category", [])),
-                campaign=self._to_option_items_from_rows(groups.get("campaign", [])),
-                accountable_team=self._to_option_items_from_rows(groups.get("accountable_team", [])),
-                pillar_kpi_1=self._to_option_items_from_rows(groups.get("pillar_kpi_1", [])),
-                pillar_kpi_2=self._to_option_items_from_rows(groups.get("pillar_kpi_2", [])),
-                pillar_kpi_3=self._to_option_items_from_rows(groups.get("pillar_kpi_3", [])),
-                pillar_kpi_4=self._to_option_items_from_rows(groups.get("pillar_kpi_4", [])),
-                pillar_kpi_5=self._to_option_items_from_rows(groups.get("pillar_kpi_5", [])),
-                business_group=self._to_option_items_from_rows(groups.get("business_group", [])),
+                campaign=self._to_option_items(
+                    self._clean_string_list(campaigns_by_market.get(market, []))
+                ),
+                accountable_team=self._to_option_items_from_rows(
+                    groups.get("accountable_team", [])
+                ),
+                pillar_kpi_1=self._to_option_items_from_rows(
+                    groups.get("pillar_kpi_1", [])
+                ),
+                pillar_kpi_2=self._to_option_items_from_rows(
+                    groups.get("pillar_kpi_2", [])
+                ),
+                pillar_kpi_3=self._to_option_items_from_rows(
+                    groups.get("pillar_kpi_3", [])
+                ),
+                pillar_kpi_4=self._to_option_items_from_rows(
+                    groups.get("pillar_kpi_4", [])
+                ),
+                pillar_kpi_5=self._to_option_items_from_rows(
+                    groups.get("pillar_kpi_5", [])
+                ),
+                business_group=self._to_option_items_from_rows(
+                    groups.get("business_group", [])
+                ),
                 year=self._to_option_items_from_rows(groups.get("year", [])),
+            )
+
+        # Markets that exist only in the campaign table, same as get_cascading_filters.
+        for c_market, c_list in campaigns_by_market.items():
+            if c_market in response:
+                continue
+            response[c_market] = MetadataItemMarketResponse(
+                campaign=self._to_option_items(self._clean_string_list(c_list)),
             )
 
         return response
@@ -198,7 +238,9 @@ class MetadataService:
             for market in markets:
                 if not market:
                     continue
-                flattened_markets.extend([x.strip() for x in str(market).split(",") if x.strip()])
+                flattened_markets.extend(
+                    [x.strip() for x in str(market).split(",") if x.strip()]
+                )
             if flattened_markets:
                 stmt = stmt.where(MetadataItem.market.in_(flattened_markets))
 
@@ -229,7 +271,9 @@ class MetadataService:
         if pager is None or not getattr(pager, "market", None):
             return
 
-        market_lookup = self.get_metadata_item_lookup(db, [pager.market]).get(pager.market, {})
+        market_lookup = self.get_metadata_item_lookup(db, [pager.market]).get(
+            pager.market, {}
+        )
 
         def resolve_value(value: Optional[str], group_name: str) -> Optional[str]:
             if value is None:
@@ -266,9 +310,7 @@ class MetadataService:
             return
 
         existing_rows = (
-            db.query(MetadataItem)
-            .filter(MetadataItem.market == market)
-            .all()
+            db.query(MetadataItem).filter(MetadataItem.market == market).all()
         )
         existing_by_group: Dict[str, List[MetadataItem]] = {}
         for row in existing_rows:
@@ -284,7 +326,11 @@ class MetadataService:
                 if str(row.value).strip() in allowed:
                     row.label = str(row.label).strip() or str(row.value).strip()
                     row.key_name = group_name
-                    row.sort_order = cleaned_values.index(str(row.value).strip()) if str(row.value).strip() in cleaned_values else row.sort_order
+                    row.sort_order = (
+                        cleaned_values.index(str(row.value).strip())
+                        if str(row.value).strip() in cleaned_values
+                        else row.sort_order
+                    )
                     row.is_active = True
                 else:
                     row.is_active = False
@@ -401,4 +447,3 @@ class MetadataService:
 
 
 metadata_service = MetadataService()
-

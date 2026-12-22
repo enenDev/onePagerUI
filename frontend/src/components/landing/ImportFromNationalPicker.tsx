@@ -301,21 +301,21 @@ export function ImportFromNationalPicker({
         </Button>
       </div>
       <ImportFilterSheet open={sheetOpen} onClose={() => setSheetOpen(false)}>
-          <h2 className="text-base font-semibold text-foreground">Filters</h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {filterControls(true)}
-          </div>
-          <div className="flex justify-end">
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={clearAndClose}
-              className="h-9 cursor-pointer rounded-full bg-brand-soft px-3 text-primary hover:bg-brand-soft-hover hover:text-primary"
-            >
-              Clear all
-            </Button>
-          </div>
-        </ImportFilterSheet>
+        <h2 className="text-base font-semibold text-foreground">Filters</h2>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {filterControls(true)}
+        </div>
+        <div className="flex justify-end">
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={clearAndClose}
+            className="h-9 cursor-pointer rounded-full bg-brand-soft px-3 text-primary hover:bg-brand-soft-hover hover:text-primary"
+          >
+            Clear all
+          </Button>
+        </div>
+      </ImportFilterSheet>
 
       <div className="flex min-h-0 flex-1 flex-col gap-2">
         <div className="flex items-center justify-between gap-3">

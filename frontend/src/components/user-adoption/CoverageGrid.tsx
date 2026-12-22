@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { Check } from "lucide-react";
+import { Check, Circle } from "lucide-react";
 
 import { formatCount } from "@/components/user-adoption/formatMetric";
 import { PillTabs } from "@/components/user-adoption/PillTabs";
@@ -177,16 +177,17 @@ function MarketGrid({
                 key={role}
                 className="inline-flex items-center rounded-md bg-[#f5f5f5] px-2 py-0.5 text-sm text-slate-700"
               >
-                {role}:{" "}
-                {marketRoleCount(onboardedByMarket, block.market, role)}
+                {role}: {marketRoleCount(onboardedByMarket, block.market, role)}
               </span>
             ))}
           </div>
-          <p className="mt-2 text-sm text-slate-700">
+          <p className="mt-2 text-sm flex items-center text-slate-700">
+            <Circle size={6} className="mr-2" />
             Total no. of published One-Pagers:{" "}
             {formatCount(block.published_count)}
           </p>
-          <p className="mt-1 text-sm text-slate-700">
+          <p className="mt-1 flex items-center text-sm text-slate-700">
+            <Circle size={6} className="mr-2" />
             BU Coverage (categories): {formatCount(coverage.published)} vs{" "}
             {formatCount(coverage.total)}
           </p>
@@ -210,7 +211,10 @@ function MarketGrid({
               />
               <th
                 className={`sticky top-0 z-30 border-t text-white ${cellBorder}`}
-                style={{ left: channelWidth, backgroundColor: labelHeaderColor }}
+                style={{
+                  left: channelWidth,
+                  backgroundColor: labelHeaderColor,
+                }}
               />
               {block.business_groups.map((group) => {
                 const color = headerColor(group.business_group);
@@ -230,7 +234,10 @@ function MarketGrid({
               <th
                 ref={channelHeaderRef}
                 className={`sticky left-0 z-30 border-l px-2 py-1 font-semibold whitespace-nowrap text-white ${cellBorder}`}
-                style={{ top: headerRowHeight, backgroundColor: labelHeaderColor }}
+                style={{
+                  top: headerRowHeight,
+                  backgroundColor: labelHeaderColor,
+                }}
               >
                 Channel
               </th>
@@ -331,8 +338,7 @@ export function CoverageGrid({
 }: CoverageGridProps) {
   const [market, setMarket] = useState("");
   const blocks = marketsInDropdownOrder(data.by_market, marketOrder);
-  const selected =
-    blocks.find((block) => block.market === market) ?? blocks[0];
+  const selected = blocks.find((block) => block.market === market) ?? blocks[0];
 
   return (
     <div className="grid min-w-0 gap-4">

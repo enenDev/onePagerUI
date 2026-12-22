@@ -45,11 +45,7 @@ const FILTER_FIELDS: {
 
 const YEAR_OPTIONS = getYearOptions();
 
-function FilterControl({
-  field,
-}: {
-  field: (typeof FILTER_FIELDS)[number];
-}) {
+function FilterControl({ field }: { field: (typeof FILTER_FIELDS)[number] }) {
   const dispatch = useAppDispatch();
   const { metadata, filters, metadataLoading } = useAppSelector(
     (state) => state.landing,
@@ -203,10 +199,7 @@ export function FilterBar() {
           <Filter className="size-4" aria-hidden />
           {appliedCount > 0 ? `Filters (${appliedCount})` : "Filters"}
         </Button>
-        <FilterSheet
-          open={sheetOpen}
-          onClose={() => setSheetOpen(false)}
-        >
+        <FilterSheet open={sheetOpen} onClose={() => setSheetOpen(false)}>
           <h2 className="text-base font-semibold text-foreground">Filters</h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {FILTER_FIELDS.map((field) => (

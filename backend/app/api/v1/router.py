@@ -26,7 +26,11 @@ from app.schemas.metadata_schema import (
     MetadataOut,
 )
 from app.schemas.track_schema import UpdateTrackRequest, UpdateTrackResponse
-from app.schemas.campaign_schema import CampaignCreate, CampaignOut, CampaignListResponse
+from app.schemas.campaign_schema import (
+    CampaignCreate,
+    CampaignOut,
+    CampaignListResponse,
+)
 from app.schemas.storage_schema import ImageUploadItem, ImageUploadResponse
 from app.schemas.pager_log_schema import PagerLogOut
 from app.services.pager_service import pager_service
@@ -62,6 +66,7 @@ router = APIRouter(prefix="/api/v1")
 # ==========================================================================
 # PAGER ENDPOINTS
 # ==========================================================================
+
 
 @router.post(
     "/pagers",
@@ -153,9 +158,7 @@ def get_pager(pager_id: str, db: Session = Depends(get_db)):
     summary="Partially update a Pager (fields, pillars, initiatives, images)",
     tags=["Pagers"],
 )
-def update_pager(
-    pager_id: str, payload: PagerUpdate, db: Session = Depends(get_db)
-):
+def update_pager(pager_id: str, payload: PagerUpdate, db: Session = Depends(get_db)):
     """
     Update / Partial update for a Pager.
 
@@ -197,6 +200,7 @@ def update_pager_status(
 # ==========================================================================
 # METADATA CASCADING ENDPOINT
 # ==========================================================================
+
 
 @router.post(
     "/metadata/filter",
@@ -268,9 +272,7 @@ def fetch_metadata_item_lookup(
     summary="Add or Update Metadata for a Market",
     tags=["Pagers"],
 )
-def upsert_metadata(
-    payload: MetadataUpsertRequest, db: Session = Depends(get_db)
-):
+def upsert_metadata(payload: MetadataUpsertRequest, db: Session = Depends(get_db)):
     """
     Add or update metadata for a market.
     Accepts market, retailer, channel, category arrays (no campaigns).
@@ -282,6 +284,7 @@ def upsert_metadata(
 # ==========================================================================
 # UPDATE TRACK ENDPOINT
 # ==========================================================================
+
 
 @router.patch(
     "/update-track",
@@ -307,6 +310,7 @@ def update_track(payload: UpdateTrackRequest, db: Session = Depends(get_db)):
 # CAMPAIGN ENDPOINTS
 # ==========================================================================
 
+
 @router.post(
     "/campaigns",
     response_model=CampaignOut,
@@ -320,9 +324,7 @@ def update_track(payload: UpdateTrackRequest, db: Session = Depends(get_db)):
     status_code=201,
     include_in_schema=False,
 )
-def create_campaign(
-    payload: CampaignCreate, db: Session = Depends(get_db)
-):
+def create_campaign(payload: CampaignCreate, db: Session = Depends(get_db)):
     """
     Create a new Campaign record with market, campaign_name, and user_id (created_by).
     """
@@ -356,6 +358,7 @@ def list_campaigns(
 # STORAGE / IMAGE UPLOAD (Single / Batch API)
 # ==========================================================================
 
+
 @router.post(
     "/upload",
     response_model=List[ImageUploadItem],
@@ -364,8 +367,12 @@ def list_campaigns(
     tags=["Upload"],
 )
 async def upload_images(
-    files: Optional[List[UploadFile]] = File(None, description="Array of image files to upload (up to 3 files)"),
-    file: Optional[UploadFile] = File(None, description="Single image file to upload (backwards compatibility)"),
+    files: Optional[List[UploadFile]] = File(
+        None, description="Array of image files to upload (up to 3 files)"
+    ),
+    file: Optional[UploadFile] = File(
+        None, description="Single image file to upload (backwards compatibility)"
+    ),
 ):
     """
     Upload image(s) to GCP Cloud Storage and return an array of image names and signed URLs.
@@ -390,6 +397,7 @@ async def upload_images(
 # PAGER LOGS ENDPOINT
 # ==========================================================================
 
+
 @router.get(
     "/pager-logs",
     response_model=List[PagerLogOut],
@@ -398,7 +406,9 @@ async def upload_images(
 )
 def get_pager_logs(
     email: str = Query(..., description="Email / user ID to fetch logs for"),
-    limit: int = Query(10, ge=1, le=500, description="Number of recent logs to return (default 10)"),
+    limit: int = Query(
+        10, ge=1, le=500, description="Number of recent logs to return (default 10)"
+    ),
     db: Session = Depends(get_db),
 ):
     """
@@ -410,6 +420,7 @@ def get_pager_logs(
     - **limit**: optional, default 10, max 500.
     """
     return pager_log_service.get_logs_by_email(db, email=email, limit=limit)
+
 
 @router.post(
     "/user-tracking/backfill-past-logs",
@@ -475,7 +486,9 @@ def record_action_log(payload: ActionLogCreate, db: Session = Depends(get_db)):
     tags=["User Tracking"],
 )
 async def upload_user_details_csv(
-    file: UploadFile = File(..., description="CSV file containing email_id, role, and market"),
+    file: UploadFile = File(
+        ..., description="CSV file containing email_id, role, and market"
+    ),
     db: Session = Depends(get_db),
 ):
     """
@@ -503,9 +516,11 @@ def get_user_details(
     """
     return user_tracking_service.get_user_details(db, email=email)
 
+
 # ==========================================================================
 # DASHBOARD ENDPOINTS (User Adoption Tracker)
 # ==========================================================================
+
 
 @router.post(
     "/dashboard/funnel",

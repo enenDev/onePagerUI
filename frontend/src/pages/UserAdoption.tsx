@@ -161,7 +161,7 @@ export function UserAdoption() {
   };
   useEffect(() => {
     void dispatch(fetchMetadata());
-  }, [dispatch])
+  }, [dispatch]);
   useEffect(() => {
     const ranges = resolveDashboardRanges(DEFAULT_PERIOD, new Date(), "", "");
     if (!ranges || !markets?.length) return;
@@ -314,120 +314,120 @@ export function UserAdoption() {
       </div>
 
       {view === "dashboard" ? (
-      <div className="mt-3 min-w-0">
-        <FunnelSummary
-          data={funnel.data}
-          loading={funnel.loading}
-          refreshing={applying || funnel.loading}
-          onRefresh={refresh}
-        />
+        <div className="mt-3 min-w-0">
+          <FunnelSummary
+            data={funnel.data}
+            loading={funnel.loading}
+            refreshing={applying || funnel.loading}
+            onRefresh={refresh}
+          />
 
-      <div className="mt-3 grid gap-4 lg:grid-cols-3">
-        <DashboardSection
-          title="Onboarding"
-          titleColor={FUNNEL_STAGE_COLORS.onboarding}
-          chartTitle="Onboarded Rate by market"
-          chartHint={DASHBOARD_TOOLTIPS.onboarding.chart}
-          rows={onboarding.data.by_market}
-          loading={onboarding.loading}
-          comparedTo={comparedTo}
-          metrics={[
-            {
-              label: "Onboarded Users",
-              hint: DASHBOARD_TOOLTIPS.onboarding.onboardedUsers,
-              kind: "count",
-              roles: ["CSP", "CBD", "General"],
-              value: onboarding.data.onboarded_users,
-            },
-            {
-              label: "Onboarded Users Growth Rate",
-              hint: DASHBOARD_TOOLTIPS.onboarding.onboardedUsersGrowthRate,
-              kind: "growth",
-              roles: ["CSP", "CBD"],
-              value: onboarding.data.onboarded_users_growth_rate,
-            },
-            {
-              label: "Total One-Pager Views",
-              hint: DASHBOARD_TOOLTIPS.onboarding.totalOnePagerViews,
-              kind: "count",
-              roles: ["CSP", "CBD", "General"],
-              value: onboarding.data.total_one_pager_views,
-            },
-          ]}
-        />
-        <DashboardSection
-          title="Engagement"
-          titleColor={FUNNEL_STAGE_COLORS.engagement}
-          chartTitle="Engagement Rate by market"
-          chartHint={DASHBOARD_TOOLTIPS.engagement.chart}
-          rows={engagement.data.by_market}
-          loading={engagement.loading}
-          comparedTo={comparedTo}
-          metrics={[
-            {
-              label: "Engaged Users",
-              hint: DASHBOARD_TOOLTIPS.engagement.engagedUsers,
-              kind: "count",
-              roles: ["CSP", "CBD"],
-              value: engagement.data.engaged_users,
-            },
-            {
-              label: "Track-to-Publish %",
-              hint: DASHBOARD_TOOLTIPS.engagement.trackToPublish,
-              kind: "percent",
-              roles: ["CSP", "CBD"],
-              value: engagement.data.track_to_publish,
-            },
-            {
-              label: "Total Exports",
-              hint: DASHBOARD_TOOLTIPS.engagement.totalExports,
-              kind: "count",
-              roles: ["CSP", "CBD", "General"],
-              value: engagement.data.total_exports,
-            },
-          ]}
-        />
-        <DashboardSection
-          title="Adoption"
-          titleColor={FUNNEL_STAGE_COLORS.adoption}
-          chartTitle="Adoption Rate by market"
-          chartHint={DASHBOARD_TOOLTIPS.adoption.chart}
-          rows={adoption.data.by_market}
-          loading={adoption.loading}
-          comparedTo={comparedTo}
-          metrics={[
-            {
-              label: "Adopted Users",
-              hint: DASHBOARD_TOOLTIPS.adoption.adoptedUsers,
-              kind: "count",
-              roles: ["CSP", "CBD"],
-              value: adoption.data.adopted_users,
-            },
-            {
-              label: "Adopted Users Growth Rate",
-              hint: DASHBOARD_TOOLTIPS.adoption.adoptedUsersGrowthRate,
-              kind: "growth",
-              roles: ["CSP", "CBD"],
-              value: adoption.data.adopted_users_growth_rate,
-            },
-            {
-              label: "Draft-to-Publish %",
-              hint: DASHBOARD_TOOLTIPS.adoption.draftToPublish,
-              kind: "percent",
-              roles: ["CSP", "CBD"],
-              value: adoption.data.draft_to_publish,
-            },
-            {
-              label: "Total One-Pagers Published",
-              hint: DASHBOARD_TOOLTIPS.adoption.totalOnePagersPublished,
-              kind: "count",
-              roles: ["CSP", "CBD"],
-              value: adoption.data.total_one_pagers_published,
-            },
-          ]}
-        />
-      </div>
-      </div>
+          <div className="mt-3 grid gap-4 lg:grid-cols-3">
+            <DashboardSection
+              title="Onboarding"
+              titleColor={FUNNEL_STAGE_COLORS.onboarding}
+              chartTitle="Onboarded Rate by market"
+              chartHint={DASHBOARD_TOOLTIPS.onboarding.chart}
+              rows={onboarding.data.by_market}
+              loading={onboarding.loading}
+              comparedTo={comparedTo}
+              metrics={[
+                {
+                  label: "Onboarded Users",
+                  hint: DASHBOARD_TOOLTIPS.onboarding.onboardedUsers,
+                  kind: "count",
+                  roles: ["CSP", "CBD", "General"],
+                  value: onboarding.data.onboarded_users,
+                },
+                {
+                  label: "Onboarded Users Growth Rate",
+                  hint: DASHBOARD_TOOLTIPS.onboarding.onboardedUsersGrowthRate,
+                  kind: "growth",
+                  roles: ["CSP", "CBD"],
+                  value: onboarding.data.onboarded_users_growth_rate,
+                },
+                {
+                  label: "Total One-Pager Views",
+                  hint: DASHBOARD_TOOLTIPS.onboarding.totalOnePagerViews,
+                  kind: "count",
+                  roles: ["CSP", "CBD", "General"],
+                  value: onboarding.data.total_one_pager_views,
+                },
+              ]}
+            />
+            <DashboardSection
+              title="Engagement"
+              titleColor={FUNNEL_STAGE_COLORS.engagement}
+              chartTitle="Engagement Rate by market"
+              chartHint={DASHBOARD_TOOLTIPS.engagement.chart}
+              rows={engagement.data.by_market}
+              loading={engagement.loading}
+              comparedTo={comparedTo}
+              metrics={[
+                {
+                  label: "Engaged Users",
+                  hint: DASHBOARD_TOOLTIPS.engagement.engagedUsers,
+                  kind: "count",
+                  roles: ["CSP", "CBD"],
+                  value: engagement.data.engaged_users,
+                },
+                {
+                  label: "Track-to-Publish %",
+                  hint: DASHBOARD_TOOLTIPS.engagement.trackToPublish,
+                  kind: "percent",
+                  roles: ["CSP", "CBD"],
+                  value: engagement.data.track_to_publish,
+                },
+                {
+                  label: "Total Exports",
+                  hint: DASHBOARD_TOOLTIPS.engagement.totalExports,
+                  kind: "count",
+                  roles: ["CSP", "CBD", "General"],
+                  value: engagement.data.total_exports,
+                },
+              ]}
+            />
+            <DashboardSection
+              title="Adoption"
+              titleColor={FUNNEL_STAGE_COLORS.adoption}
+              chartTitle="Adoption Rate by market"
+              chartHint={DASHBOARD_TOOLTIPS.adoption.chart}
+              rows={adoption.data.by_market}
+              loading={adoption.loading}
+              comparedTo={comparedTo}
+              metrics={[
+                {
+                  label: "Adopted Users",
+                  hint: DASHBOARD_TOOLTIPS.adoption.adoptedUsers,
+                  kind: "count",
+                  roles: ["CSP", "CBD"],
+                  value: adoption.data.adopted_users,
+                },
+                {
+                  label: "Adopted Users Growth Rate",
+                  hint: DASHBOARD_TOOLTIPS.adoption.adoptedUsersGrowthRate,
+                  kind: "growth",
+                  roles: ["CSP", "CBD"],
+                  value: adoption.data.adopted_users_growth_rate,
+                },
+                {
+                  label: "Draft-to-Publish %",
+                  hint: DASHBOARD_TOOLTIPS.adoption.draftToPublish,
+                  kind: "percent",
+                  roles: ["CSP", "CBD"],
+                  value: adoption.data.draft_to_publish,
+                },
+                {
+                  label: "Total One-Pagers Published",
+                  hint: DASHBOARD_TOOLTIPS.adoption.totalOnePagersPublished,
+                  kind: "count",
+                  roles: ["CSP", "CBD"],
+                  value: adoption.data.total_one_pagers_published,
+                },
+              ]}
+            />
+          </div>
+        </div>
       ) : (
         <div className="mt-3 min-w-0">
           <CoverageGrid

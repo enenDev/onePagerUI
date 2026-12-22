@@ -44,7 +44,8 @@ function percentLabel(value: unknown) {
 
 function usePhoneLayout() {
   const [phone, setPhone] = useState(
-    () => typeof window !== "undefined" && window.matchMedia(PHONE_QUERY).matches,
+    () =>
+      typeof window !== "undefined" && window.matchMedia(PHONE_QUERY).matches,
   );
 
   useEffect(() => {
@@ -76,7 +77,9 @@ function WrappingMarketTick({ x, y, payload }: YAxisTickContentProps) {
       height={36}
     >
       <div
-        {...({ xmlns: "http://www.w3.org/1999/xhtml" } as HTMLAttributes<HTMLDivElement>)}
+        {...({
+          xmlns: "http://www.w3.org/1999/xhtml",
+        } as HTMLAttributes<HTMLDivElement>)}
         style={{
           display: "flex",
           alignItems: "center",

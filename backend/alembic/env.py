@@ -17,7 +17,18 @@ load_dotenv()
 from app.db import Base, DATABASE_URL
 
 # Import all models so Base.metadata contains all table definitions for --autogenerate
-from app.models import Pager, Pillar, PillarInitiative, Metadata, Campaign, PagerLog, ActionLog, LoginLog, UserDetails, CoverageMapping  # noqa: F401
+from app.models import (
+    Pager,
+    Pillar,
+    PillarInitiative,
+    Metadata,
+    Campaign,
+    PagerLog,
+    ActionLog,
+    LoginLog,
+    UserDetails,
+    CoverageMapping,
+)  # noqa: F401
 
 # Alembic Config object
 config = context.config
@@ -31,6 +42,7 @@ target_metadata = Base.metadata
 
 # Override sqlalchemy.url dynamically with DATABASE_URL
 config.set_main_option("sqlalchemy.url", str(DATABASE_URL).replace("%", "%%"))
+
 
 def run_migrations_offline() -> None:
     """Run migrations in 'offline' mode.

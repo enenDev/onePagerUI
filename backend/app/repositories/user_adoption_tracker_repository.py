@@ -122,10 +122,9 @@ def match_coverage_grid(
         if channel in block["retailers"] and pair in block["category_pairs"]:
             if pager_type == _NATIONAL_TYPE:
                 cell = (channel, NATIONAL_ROW, business_group, category)
-            elif (
-                pager_type == _RETAILER_TYPE
-                and retailer in block["retailer_sets"].get(channel, ())
-            ):
+            elif pager_type == _RETAILER_TYPE and retailer in block[
+                "retailer_sets"
+            ].get(channel, ()):
                 cell = (channel, retailer, business_group, category)
         if cell is None:
             unmapped_by_market[market] += 1
@@ -145,9 +144,7 @@ def match_coverage_grid(
         category_order = []
         for group in block["group_order"]:
             categories = block["categories"][group]
-            business_groups.append(
-                {"business_group": group, "categories": categories}
-            )
+            business_groups.append({"business_group": group, "categories": categories})
             category_order.extend((group, category) for category in categories)
 
         filled_set = filled_by_market.get(market, set())
@@ -184,7 +181,9 @@ class UserAdoptionTrackerRepository:
 
     def _execute_sql(self, db: Session, kpi_name: str, sql: str, params: dict):
         """Executes raw SQL query, logging the query for cross-checking."""
-        logger.debug("Executing KPI [%s] SQL Query:\n%s\nParams: %s", kpi_name, sql, params)
+        logger.debug(
+            "Executing KPI [%s] SQL Query:\n%s\nParams: %s", kpi_name, sql, params
+        )
         return db.execute(text(sql), params).mappings().all()
 
     # -----------------------------------------------------------------------
@@ -218,20 +217,48 @@ class UserAdoptionTrackerRepository:
             role = r["role"]
             if role == "__TOTAL__":
                 total_prov = int(r["prov_count"] or 0)
-                onb_rate_total = float(r["onboarding_rate"]) if r["onboarding_rate"] is not None else None
-                eng_rate_total = float(r["engagement_rate"]) if r["engagement_rate"] is not None else None
-                adp_rate_total = float(r["adoption_rate"]) if r["adoption_rate"] is not None else None
+                onb_rate_total = (
+                    float(r["onboarding_rate"])
+                    if r["onboarding_rate"] is not None
+                    else None
+                )
+                eng_rate_total = (
+                    float(r["engagement_rate"])
+                    if r["engagement_rate"] is not None
+                    else None
+                )
+                adp_rate_total = (
+                    float(r["adoption_rate"])
+                    if r["adoption_rate"] is not None
+                    else None
+                )
             else:
                 prov_by_role[role] = int(r["prov_count"] or 0)
-                onb_rate_by_role[role] = float(r["onboarding_rate"]) if r["onboarding_rate"] is not None else None
-                eng_rate_by_role[role] = float(r["engagement_rate"]) if r["engagement_rate"] is not None else None
-                adp_rate_role = float(r["adoption_rate"]) if r["adoption_rate"] is not None else None
+                onb_rate_by_role[role] = (
+                    float(r["onboarding_rate"])
+                    if r["onboarding_rate"] is not None
+                    else None
+                )
+                eng_rate_by_role[role] = (
+                    float(r["engagement_rate"])
+                    if r["engagement_rate"] is not None
+                    else None
+                )
+                adp_rate_role = (
+                    float(r["adoption_rate"])
+                    if r["adoption_rate"] is not None
+                    else None
+                )
                 adp_rate_by_role[role] = adp_rate_role
 
         return FunnelResponse(
             provisioned_users=CountWithRoles(total=total_prov, by_role=prov_by_role),
-            onboarding_rate=RateWithRoles(total=onb_rate_total, by_role=onb_rate_by_role),
-            engagement_rate=RateWithRoles(total=eng_rate_total, by_role=eng_rate_by_role),
+            onboarding_rate=RateWithRoles(
+                total=onb_rate_total, by_role=onb_rate_by_role
+            ),
+            engagement_rate=RateWithRoles(
+                total=eng_rate_total, by_role=eng_rate_by_role
+            ),
             adoption_rate=RateWithRoles(total=adp_rate_total, by_role=adp_rate_by_role),
         )
 
@@ -249,9 +276,13 @@ class UserAdoptionTrackerRepository:
         Executes direct market breakdown and KPI summary queries with all calculations in SQL.
         """
         mkt_sql, mkt_params = build_onboarding_market_query(start, end, markets)
-        mkt_rows = self._execute_sql(db, "Onboarding Market Breakdown", mkt_sql, mkt_params)
+        mkt_rows = self._execute_sql(
+            db, "Onboarding Market Breakdown", mkt_sql, mkt_params
+        )
 
-        kpi_sql, kpi_params = build_onboarding_kpi_query(start, end, prev_start, prev_end, markets)
+        kpi_sql, kpi_params = build_onboarding_kpi_query(
+            start, end, prev_start, prev_end, markets
+        )
         kpi_rows = self._execute_sql(db, "Onboarding KPI Summary", kpi_sql, kpi_params)
 
         # Process market breakdown
@@ -271,9 +302,13 @@ class UserAdoptionTrackerRepository:
             if role == "__TOTAL__":
                 market_dict[m]["provisioned_users"] = int(r["prov_count"] or 0)
                 market_dict[m]["active_users"] = int(r["active_count"] or 0)
-                market_dict[m]["rate"] = float(r["rate"]) if r["rate"] is not None else None
+                market_dict[m]["rate"] = (
+                    float(r["rate"]) if r["rate"] is not None else None
+                )
             else:
-                market_dict[m]["roles"][role] = float(r["rate"]) if r["rate"] is not None else None
+                market_dict[m]["roles"][role] = (
+                    float(r["rate"]) if r["rate"] is not None else None
+                )
                 # onboarded_count includes General. roles stays the CSP/CBD percentage.
                 role_key = {"GENERAL": "General", "CSP": "CSP", "CBD": "CBD"}.get(
                     str(role).strip().upper()
@@ -307,8 +342,12 @@ class UserAdoptionTrackerRepository:
         return OnboardingResponse(
             by_market=by_market,
             onboarded_users=CountWithRoles(total=onb_total, by_role=onb_by_role),
-            onboarded_users_growth_rate=RateWithRoles(total=growth_total, by_role=growth_by_role),
-            total_one_pager_views=CountWithRoles(total=views_total, by_role=views_by_role),
+            onboarded_users_growth_rate=RateWithRoles(
+                total=growth_total, by_role=growth_by_role
+            ),
+            total_one_pager_views=CountWithRoles(
+                total=views_total, by_role=views_by_role
+            ),
         )
 
     def get_engagement_metrics(
@@ -323,7 +362,9 @@ class UserAdoptionTrackerRepository:
         Executes direct market breakdown and KPI summary queries with all calculations in SQL.
         """
         mkt_sql, mkt_params = build_engagement_market_query(start, end, markets)
-        mkt_rows = self._execute_sql(db, "Engagement Market Breakdown", mkt_sql, mkt_params)
+        mkt_rows = self._execute_sql(
+            db, "Engagement Market Breakdown", mkt_sql, mkt_params
+        )
 
         kpi_sql, kpi_params = build_engagement_kpi_query(start, end, markets)
         kpi_rows = self._execute_sql(db, "Engagement KPI Summary", kpi_sql, kpi_params)
@@ -344,9 +385,13 @@ class UserAdoptionTrackerRepository:
             if role == "__TOTAL__":
                 market_dict[m]["provisioned_users"] = int(r["prov_count"] or 0)
                 market_dict[m]["active_users"] = int(r["active_count"] or 0)
-                market_dict[m]["rate"] = float(r["rate"]) if r["rate"] is not None else None
+                market_dict[m]["rate"] = (
+                    float(r["rate"]) if r["rate"] is not None else None
+                )
             else:
-                market_dict[m]["roles"][role] = float(r["rate"]) if r["rate"] is not None else None
+                market_dict[m]["roles"][role] = (
+                    float(r["rate"]) if r["rate"] is not None else None
+                )
 
         by_market = [MarketRateItem(**v) for v in market_dict.values()]
 
@@ -366,7 +411,9 @@ class UserAdoptionTrackerRepository:
                 exp_total = int(r["exports_count"] or 0)
             else:
                 eng_by_role[role] = int(r["engaged_count"] or 0)
-                ttp_by_role[role] = float(r["ttp_rate"]) if r["ttp_rate"] is not None else None
+                ttp_by_role[role] = (
+                    float(r["ttp_rate"]) if r["ttp_rate"] is not None else None
+                )
                 exp_by_role[role] = int(r["exports_count"] or 0)
 
         return EngagementResponse(
@@ -390,9 +437,13 @@ class UserAdoptionTrackerRepository:
         Executes direct market breakdown and KPI summary queries with all calculations in SQL.
         """
         mkt_sql, mkt_params = build_adoption_market_query(start, end, markets)
-        mkt_rows = self._execute_sql(db, "Adoption Market Breakdown", mkt_sql, mkt_params)
+        mkt_rows = self._execute_sql(
+            db, "Adoption Market Breakdown", mkt_sql, mkt_params
+        )
 
-        kpi_sql, kpi_params = build_adoption_kpi_query(start, end, prev_start, prev_end, markets)
+        kpi_sql, kpi_params = build_adoption_kpi_query(
+            start, end, prev_start, prev_end, markets
+        )
         kpi_rows = self._execute_sql(db, "Adoption KPI Summary", kpi_sql, kpi_params)
 
         # Process market breakdown
@@ -411,9 +462,13 @@ class UserAdoptionTrackerRepository:
             if role == "__TOTAL__":
                 market_dict[m]["provisioned_users"] = int(r["prov_count"] or 0)
                 market_dict[m]["active_users"] = int(r["active_count"] or 0)
-                market_dict[m]["rate"] = float(r["rate"]) if r["rate"] is not None else None
+                market_dict[m]["rate"] = (
+                    float(r["rate"]) if r["rate"] is not None else None
+                )
             else:
-                market_dict[m]["roles"][role] = float(r["rate"]) if r["rate"] is not None else None
+                market_dict[m]["roles"][role] = (
+                    float(r["rate"]) if r["rate"] is not None else None
+                )
 
         by_market = [MarketRateItem(**v) for v in market_dict.values()]
 
@@ -437,15 +492,21 @@ class UserAdoptionTrackerRepository:
             else:
                 adp_by_role[role] = int(r["adopted_count"] or 0)
                 growth_by_role[role] = float(r["growth_rate"] or 0.0)
-                dtp_by_role[role] = float(r["dtp_rate"]) if r["dtp_rate"] is not None else None
+                dtp_by_role[role] = (
+                    float(r["dtp_rate"]) if r["dtp_rate"] is not None else None
+                )
                 pub_by_role[role] = int(r["published_pagers_count"] or 0)
 
         return AdoptionResponse(
             by_market=by_market,
             adopted_users=CountWithRoles(total=adp_total, by_role=adp_by_role),
-            adopted_users_growth_rate=RateWithRoles(total=growth_total, by_role=growth_by_role),
+            adopted_users_growth_rate=RateWithRoles(
+                total=growth_total, by_role=growth_by_role
+            ),
             draft_to_publish=RateWithRoles(total=dtp_total, by_role=dtp_by_role),
-            total_one_pagers_published=CountWithRoles(total=pub_total, by_role=pub_by_role),
+            total_one_pagers_published=CountWithRoles(
+                total=pub_total, by_role=pub_by_role
+            ),
         )
 
     def get_coverage_metrics(
@@ -459,11 +520,17 @@ class UserAdoptionTrackerRepository:
         Coverage grid for the selected markets and current period.
         Previous period is not used. One block per market.
         """
-        pager_sql, pager_params = build_coverage_published_pagers_query(start, end, markets)
-        pager_rows = self._execute_sql(db, "Coverage Published Pagers", pager_sql, pager_params)
+        pager_sql, pager_params = build_coverage_published_pagers_query(
+            start, end, markets
+        )
+        pager_rows = self._execute_sql(
+            db, "Coverage Published Pagers", pager_sql, pager_params
+        )
 
         mapping_sql, mapping_params = build_coverage_mapping_query(markets)
-        mapping_rows = self._execute_sql(db, "Coverage Mapping", mapping_sql, mapping_params)
+        mapping_rows = self._execute_sql(
+            db, "Coverage Mapping", mapping_sql, mapping_params
+        )
 
         return CoverageResponse(by_market=match_coverage_grid(pager_rows, mapping_rows))
 
