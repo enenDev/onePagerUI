@@ -2,6 +2,27 @@
   "markets": {
     "US": {
       "channels": {
+        "Total Market": [
+          "Kroger",
+          "Giant Eagle",
+          "Wegmans",
+          "Wakefern",
+          "Meijer",
+          "ADUSA (Ahold + Delhaize)",
+          "Publix",
+          "Albertsons",
+          "Walgreens",
+          "CVS",
+          "Target",
+          "Walmart",
+          "Dollar General",
+          "Dollar Tree",
+          "Family Dollar",
+          "Sam's Club",
+          "Costco",
+          "BJs Wholesale",
+          "Amazon"
+        ],
         "Grocery": [
           "Kroger",
           "Giant Eagle",
@@ -61,6 +82,14 @@
     },
     "Turkey": {
       "channels": {
+        "Total Market": [
+          "Migros",
+          "BIM",
+          "A101",
+          "SOK",
+          "Watsons",
+          "Gratis"
+        ],
         "National Account": [
           "Migros"
         ],
@@ -101,6 +130,14 @@
     },
     "Belgium": {
       "channels": {
+        "Total Market": [
+          "Carrefour",
+          "Delhaize",
+          "Intermarché",
+          "Spar",
+          "Colruyt",
+          "Kruidvat"
+        ],
         "Supermarket": [
           "Carrefour",
           "Delhaize",
@@ -128,6 +165,30 @@
     },
     "Netherlands": {
       "channels": {
+        "Total Market": [
+          "Albert Heijn",
+          "Jumbo",
+          "Plus",
+          "Dirk",
+          "Hoogvliet",
+          "Nettorama",
+          "Deka Markt",
+          "Spar",
+          "Vomar",
+          "Boon",
+          "Poiesz",
+          "AS Watson",
+          "Kruidvat",
+          "Etos",
+          "Aldi",
+          "Lidl",
+          "Bol",
+          "Albert Heijn eCom",
+          "Jumbo eCom",
+          "Plus eCom",
+          "Picnic",
+          "Amazon"
+        ],
         "Supermarket": [
           "Albert Heijn",
           "Jumbo",
