@@ -502,6 +502,7 @@ def seed_coverage_data(db):
                 published_at=datetime(2026, 8, 15, tzinfo=timezone.utc),
             ),
             _coverage_pager(retailer="Walmart", year="2026"),
+            _coverage_pager(retailer="Kroger", year=""),
         ]
     )
     db.commit()
@@ -513,28 +514,42 @@ def test_api_dashboard_coverage(client, seed_coverage_data):
     assert resp.status_code == 200
     data = resp.json()
 
-    assert len(data["by_market"]) == 1
-    us = data["by_market"][0]
-    assert us["market"] == "US"
-    assert us["channels"] == [
+    assert data["years"] == ["2026", "2027"]
+    assert set(data["by_year"]) == {"2026", "2027"}
+
+    us_2026 = data["by_year"]["2026"]["by_market"][0]
+    assert us_2026["market"] == "US"
+    assert us_2026["channels"] == [
         {"channel": "Grocery", "rows": ["National", "Kroger", "Giant Eagle"]}
     ]
-    assert us["business_groups"] == [
+    assert us_2026["business_groups"] == [
         {
             "business_group": "Beauty & Wellbeing",
             "categories": ["Hair Care", "Skin Care"],
         }
     ]
 
-    filled = {(cell["row"], cell["category"]) for cell in us["filled_cells"]}
-    assert filled == {
+    filled_2026 = {
+        (cell["row"], cell["category"]) for cell in us_2026["filled_cells"]
+    }
+    assert filled_2026 == {
         ("National", "Hair Care"),
         ("Kroger", "Hair Care"),
         ("Kroger", "Skin Care"),
     }
-    assert ("Giant Eagle", "Hair Care") not in filled
-    assert ("National", "Skin Care") not in filled
-    assert us["filled"] == 3
-    assert us["possible"] == 6
-    assert us["unmapped_count"] == 1
-    assert us["published_count"] == 5
+    assert ("Giant Eagle", "Hair Care") not in filled_2026
+    assert ("National", "Skin Care") not in filled_2026
+    assert us_2026["filled"] == 3
+    assert us_2026["possible"] == 6
+    assert us_2026["unmapped_count"] == 1
+    assert us_2026["published_count"] == 4
+
+    us_2027 = data["by_year"]["2027"]["by_market"][0]
+    filled_2027 = {
+        (cell["row"], cell["category"]) for cell in us_2027["filled_cells"]
+    }
+    assert filled_2027 == {("Kroger", "Skin Care")}
+    assert us_2027["filled"] == 1
+    assert us_2027["possible"] == 6
+    assert us_2027["unmapped_count"] == 0
+    assert us_2027["published_count"] == 1

@@ -86,8 +86,13 @@ export type CoverageMarketBlock = {
   published_count: number;
 };
 
-export type CoverageResponse = {
+export type CoverageYearBlock = {
   by_market: CoverageMarketBlock[];
+};
+
+export type CoverageResponse = {
+  years: string[];
+  by_year: Record<string, CoverageYearBlock>;
 };
 
 function asRecord(value: unknown): Record<string, unknown> | null {
@@ -203,7 +208,7 @@ function asCount(value: unknown): number {
   return typeof value === "number" && Number.isFinite(value) ? value : 0;
 }
 
-function asCoverage(data: unknown): CoverageResponse {
+function asCoverageMarkets(data: unknown): CoverageMarketBlock[] {
   const record = asRecord(data);
   const blocks = Array.isArray(record?.by_market) ? record.by_market : [];
   const by_market: CoverageMarketBlock[] = [];
@@ -254,11 +259,22 @@ function asCoverage(data: unknown): CoverageResponse {
       published_count: asCount(marketRecord?.published_count),
     });
   }
-  return { by_market };
+  return by_market;
+}
+
+function asCoverage(data: unknown): CoverageResponse {
+  const record = asRecord(data);
+  const years = asTextList(record?.years);
+  const yearRecords = asRecord(record?.by_year) ?? {};
+  const by_year: Record<string, CoverageYearBlock> = {};
+  for (const year of years) {
+    by_year[year] = { by_market: asCoverageMarkets(yearRecords[year]) };
+  }
+  return { years, by_year };
 }
 
 export function emptyCoverage(): CoverageResponse {
-  return { by_market: [] };
+  return { years: [], by_year: {} };
 }
 
 function parseFunnel(data: unknown): FunnelResponse {

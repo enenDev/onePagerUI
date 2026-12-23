@@ -53,10 +53,9 @@ def match_coverage_grid(
     Build one coverage block per market.
 
     Mapping rows draw the empty grid. A published pager fills one cell, and a
-    second pager on that same cell, including another year, does not add
-    another tick. published_count is every published pager row for the market,
-    so those two years count as 2. A pager that fits no cell is counted in
-    unmapped_count and still counts in published_count.
+    second pager on that same cell does not add another tick. published_count
+    is every published pager row for the market. A pager that fits no cell is
+    counted in unmapped_count and still counts in published_count.
     """
     markets: Dict[str, Dict[str, Any]] = {}
 
@@ -175,6 +174,29 @@ def match_coverage_grid(
             }
         )
     return blocks
+
+
+def match_coverage_by_year(
+    pager_rows: List[Any],
+    mapping_rows: List[Any],
+) -> Dict[str, Any]:
+    """
+    Split published pagers by plan year, then build the existing market grid
+    for each year. Blank years are skipped. years is the sorted unique list.
+    """
+    rows_by_year: Dict[str, List[Any]] = {}
+    for row in pager_rows:
+        year = _cell_text(row["year"])
+        if not year:
+            continue
+        rows_by_year.setdefault(year, []).append(row)
+
+    years = sorted(rows_by_year)
+    by_year = {
+        year: {"by_market": match_coverage_grid(rows_by_year[year], mapping_rows)}
+        for year in years
+    }
+    return {"years": years, "by_year": by_year}
 
 
 class UserAdoptionTrackerRepository:
@@ -518,7 +540,7 @@ class UserAdoptionTrackerRepository:
     ) -> CoverageResponse:
         """
         Coverage grid for the selected markets and current period.
-        Previous period is not used. One block per market.
+        Previous period is not used. One grid per plan year, then per market.
         """
         pager_sql, pager_params = build_coverage_published_pagers_query(
             start, end, markets
@@ -532,7 +554,8 @@ class UserAdoptionTrackerRepository:
             db, "Coverage Mapping", mapping_sql, mapping_params
         )
 
-        return CoverageResponse(by_market=match_coverage_grid(pager_rows, mapping_rows))
+        grouped = match_coverage_by_year(pager_rows, mapping_rows)
+        return CoverageResponse(years=grouped["years"], by_year=grouped["by_year"])
 
 
 user_adoption_tracker_repository = UserAdoptionTrackerRepository()

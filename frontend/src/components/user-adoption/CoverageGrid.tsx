@@ -3,6 +3,14 @@ import { Check, Circle } from "lucide-react";
 
 import { formatCount } from "@/components/user-adoption/formatMetric";
 import { PillTabs } from "@/components/user-adoption/PillTabs";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import type {
   CoverageMarketBlock,
   CoverageResponse,
@@ -101,6 +109,42 @@ const groupHeaderColor: Record<string, string> = {
 
 function headerColor(businessGroup: string) {
   return groupHeaderColor[businessGroup.trim().toLowerCase()];
+}
+
+function CoverageYearSelect({
+  years,
+  value,
+  onChange,
+}: {
+  years: string[];
+  value: string;
+  onChange: (year: string) => void;
+}) {
+  return (
+    <div className="flex w-full items-center gap-2 sm:w-auto">
+      <Label
+        htmlFor="coverage-year"
+        className="shrink-0 text-xs font-medium text-foreground"
+      >
+        Year
+      </Label>
+      <Select value={value} onValueChange={onChange}>
+        <SelectTrigger
+          id="coverage-year"
+          className="h-9 min-w-28 flex-1 bg-white sm:flex-none"
+        >
+          <SelectValue placeholder="Year" />
+        </SelectTrigger>
+        <SelectContent>
+          {years.map((option) => (
+            <SelectItem key={option} value={option}>
+              {option}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  );
 }
 
 function CoverageLegend() {
@@ -330,6 +374,12 @@ function MarketGrid({
   );
 }
 
+function defaultCoverageYear(years: string[]) {
+  const currentYear = String(new Date().getFullYear());
+  if (years.includes(currentYear)) return currentYear;
+  return years[0] ?? "";
+}
+
 export function CoverageGrid({
   data,
   loading,
@@ -337,23 +387,43 @@ export function CoverageGrid({
   onboardedByMarket,
 }: CoverageGridProps) {
   const [market, setMarket] = useState("");
-  const blocks = marketsInDropdownOrder(data.by_market, marketOrder);
+  const [year, setYear] = useState("");
+  const years = data.years;
+  const selectedYear = years.includes(year) ? year : defaultCoverageYear(years);
+  const yearBlock = selectedYear ? data.by_year[selectedYear] : undefined;
+  const blocks = marketsInDropdownOrder(yearBlock?.by_market ?? [], marketOrder);
   const selected = blocks.find((block) => block.market === market) ?? blocks[0];
+  const showYear = !loading && years.length > 0;
+  const showMarkets = !loading && blocks.length > 0 && Boolean(selected);
 
   return (
-    <div className="grid min-w-0 gap-4">
-      {loading || blocks.length === 0 || !selected ? null : (
-        <div className="flex justify-center">
-          <PillTabs
-            tabs={blocks.map((block) => ({
-              id: block.market,
-              label: block.market,
-            }))}
-            value={selected.market}
-            onChange={setMarket}
-          />
+    <div className="grid min-w-0 gap-2">
+      {showYear || showMarkets ? (
+        <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+          <div className="sm:justify-self-start">
+            {showYear ? (
+              <CoverageYearSelect
+                years={years}
+                value={selectedYear}
+                onChange={setYear}
+              />
+            ) : null}
+          </div>
+          {showMarkets && selected ? (
+            <PillTabs
+              tabs={blocks.map((block) => ({
+                id: block.market,
+                label: block.market,
+              }))}
+              value={selected.market}
+              onChange={setMarket}
+            />
+          ) : (
+            <div />
+          )}
+          <div className="hidden sm:block" />
         </div>
-      )}
+      ) : null}
       {loading ? (
         <section className="rounded-xl border border-border bg-white p-4 shadow-sm">
           <div className="h-4 w-40 rounded bg-slate-100" />
@@ -370,7 +440,7 @@ export function CoverageGrid({
         </section>
       ) : (
         <MarketGrid
-          key={selected.market}
+          key={`${selectedYear}\u0000${selected.market}`}
           block={selected}
           onboardedByMarket={onboardedByMarket}
         />

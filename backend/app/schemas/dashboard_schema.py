@@ -151,5 +151,10 @@ class CoverageMarketBlock(BaseModel):
     published_count: int = 0
 
 
-class CoverageResponse(BaseModel):
+class CoverageYearBlock(BaseModel):
     by_market: List[CoverageMarketBlock] = Field(default_factory=list)
+
+
+class CoverageResponse(BaseModel):
+    years: List[str] = Field(default_factory=list)
+    by_year: Dict[str, CoverageYearBlock] = Field(default_factory=dict)

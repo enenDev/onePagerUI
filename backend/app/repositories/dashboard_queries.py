@@ -849,7 +849,8 @@ def build_coverage_published_pagers_query(
 
     Same publish rule as the Adoption card: status PUBLISHED, published_at set,
     and published_at inside the selected period. One row per pager. The grid
-    reads the current pager row, not pager_log.
+    reads the current pager row, not pager_log. Year is returned so the
+    coverage API can split the same result into one grid per plan year.
     """
     placeholders, params = _build_market_in_clause(markets, prefix="cov_m")
     market_clause = (
@@ -865,7 +866,8 @@ def build_coverage_published_pagers_query(
             channel,
             retailer,
             business_group,
-            category
+            category,
+            year
         FROM pager
         WHERE UPPER(status) = 'PUBLISHED'
           AND published_at IS NOT NULL
