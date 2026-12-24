@@ -492,6 +492,11 @@ def seed_coverage_data(db):
         [
             _coverage_pager(pager_type="national", retailer=None, year="2026"),
             _coverage_pager(retailer="Kroger", year="2026"),
+            _coverage_pager(
+                retailer="Kroger",
+                year="2026",
+                campaign_focus="Second campaign",
+            ),
             _coverage_pager(retailer="Kroger", category="Skin Care", year="2026"),
             _coverage_pager(retailer="Kroger", category="Skin Care", year="2027"),
             _coverage_pager(
@@ -530,25 +535,27 @@ def test_api_dashboard_coverage(client, seed_coverage_data):
     ]
 
     filled_2026 = {
-        (cell["row"], cell["category"]) for cell in us_2026["filled_cells"]
+        (cell["row"], cell["category"]): cell["count"]
+        for cell in us_2026["filled_cells"]
     }
     assert filled_2026 == {
-        ("National", "Hair Care"),
-        ("Kroger", "Hair Care"),
-        ("Kroger", "Skin Care"),
+        ("National", "Hair Care"): 1,
+        ("Kroger", "Hair Care"): 2,
+        ("Kroger", "Skin Care"): 1,
     }
     assert ("Giant Eagle", "Hair Care") not in filled_2026
     assert ("National", "Skin Care") not in filled_2026
     assert us_2026["filled"] == 3
     assert us_2026["possible"] == 6
     assert us_2026["unmapped_count"] == 1
-    assert us_2026["published_count"] == 4
+    assert us_2026["published_count"] == 5
 
     us_2027 = data["by_year"]["2027"]["by_market"][0]
     filled_2027 = {
-        (cell["row"], cell["category"]) for cell in us_2027["filled_cells"]
+        (cell["row"], cell["category"]): cell["count"]
+        for cell in us_2027["filled_cells"]
     }
-    assert filled_2027 == {("Kroger", "Skin Care")}
+    assert filled_2027 == {("Kroger", "Skin Care"): 1}
     assert us_2027["filled"] == 1
     assert us_2027["possible"] == 6
     assert us_2027["unmapped_count"] == 0

@@ -138,6 +138,7 @@ class CoverageFilledCell(BaseModel):
     row: str
     business_group: str
     category: str
+    count: int = 1
 
 
 class CoverageMarketBlock(BaseModel):

@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { Check, Circle } from "lucide-react";
+import { Circle } from "lucide-react";
 
 import { formatCount } from "@/components/user-adoption/formatMetric";
 import { PillTabs } from "@/components/user-adoption/PillTabs";
@@ -97,8 +97,8 @@ function cellKey(
 
 const cellBorder = "border-r border-b border-slate-200";
 const labelHeaderColor = "#004f9e";
-const nationalTickColor = "#004f9e";
-const retailerTickColor = "#ec4b00";
+const nationalFillColor = "#004f9e";
+const retailerFillColor = "#ec4b00";
 const stripeColor = "#ebebeb";
 const groupHeaderColor: Record<string, string> = {
   "beauty & wellbeing": "#8652df",
@@ -151,25 +151,26 @@ function CoverageLegend() {
   return (
     <ul className="shrink-0 space-y-0.5 text-sm text-slate-700">
       <li className="flex items-center gap-1.5">
-        <Check
-          className="size-3.5 shrink-0"
-          style={{ color: nationalTickColor }}
-          strokeWidth={3}
+        <span
+          className="inline-block size-3.5 shrink-0 rounded-[2px]"
+          style={{ backgroundColor: nationalFillColor }}
           aria-hidden
         />
         Channel-level one-pager
       </li>
       <li className="flex items-center gap-1.5">
-        <Check
-          className="size-3.5 shrink-0"
-          style={{ color: retailerTickColor }}
-          strokeWidth={3}
+        <span
+          className="inline-block size-3.5 shrink-0 rounded-[2px]"
+          style={{ backgroundColor: retailerFillColor }}
           aria-hidden
         />
         Retailer+channel level one-pager
       </li>
       <li className="flex items-center gap-1.5">
-        <span className="inline-block size-3.5 shrink-0" aria-hidden />
+        <span
+          className="inline-block size-3.5 shrink-0 rounded-[2px] border border-slate-300 bg-white"
+          aria-hidden
+        />
         Blank: No coverage indicated
       </li>
     </ul>
@@ -188,10 +189,11 @@ function MarketGrid({
   const [channelWidth, setChannelWidth] = useState(0);
   const [headerRowHeight, setHeaderRowHeight] = useState(0);
 
-  const filled = new Set(
-    block.filled_cells.map((cell) =>
+  const filled = new Map(
+    block.filled_cells.map((cell) => [
       cellKey(cell.channel, cell.row, cell.business_group, cell.category),
-    ),
+      cell.count,
+    ]),
   );
 
   useLayoutEffect(() => {
@@ -329,37 +331,38 @@ function MarketGrid({
                   </th>
                   {block.business_groups.flatMap((group) =>
                     group.categories.map((category) => {
-                      const published = filled.has(
-                        cellKey(
-                          channel.channel,
-                          row,
-                          group.business_group,
-                          category,
-                        ),
-                      );
+                      const count =
+                        filled.get(
+                          cellKey(
+                            channel.channel,
+                            row,
+                            group.business_group,
+                            category,
+                          ),
+                        ) ?? 0;
+                      const published = count > 0;
+                      const isNational = row.trim().toLowerCase() === "national";
+                      const fillColor = published
+                        ? isNational
+                          ? nationalFillColor
+                          : retailerFillColor
+                        : rowColor;
                       return (
                         <td
                           key={`${channel.channel}\u0000${row}\u0000${group.business_group}\u0000${category}`}
-                          className={`h-6 text-center align-middle ${cellBorder}`}
-                          style={{ backgroundColor: rowColor }}
+                          className={`h-6 text-center align-middle text-[10px] font-semibold text-white ${cellBorder}`}
+                          style={{ backgroundColor: fillColor }}
+                          aria-label={
+                            published
+                              ? `${
+                                  isNational
+                                    ? "Channel-level one-pager"
+                                    : "Retailer+channel level one-pager"
+                                }: ${count}`
+                              : undefined
+                          }
                         >
-                          {published ? (
-                            <Check
-                              className="mx-auto size-3.5"
-                              style={{
-                                color:
-                                  row.trim().toLowerCase() === "national"
-                                    ? nationalTickColor
-                                    : retailerTickColor,
-                              }}
-                              strokeWidth={3}
-                              aria-label={
-                                row.trim().toLowerCase() === "national"
-                                  ? "Channel-level one-pager"
-                                  : "Retailer+channel level one-pager"
-                              }
-                            />
-                          ) : null}
+                          {published ? count : null}
                         </td>
                       );
                     }),

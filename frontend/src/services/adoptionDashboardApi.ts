@@ -73,6 +73,7 @@ export type CoverageFilledCell = {
   row: string;
   business_group: string;
   category: string;
+  count: number;
 };
 
 export type CoverageMarketBlock = {
@@ -245,7 +246,14 @@ function asCoverageMarkets(data: unknown): CoverageMarketBlock[] {
         const business_group = asText(cellRecord?.business_group);
         const category = asText(cellRecord?.category);
         if (!channel || !row || !business_group || !category) continue;
-        filled_cells.push({ channel, row, business_group, category });
+        const count = asCount(cellRecord?.count);
+        filled_cells.push({
+          channel,
+          row,
+          business_group,
+          category,
+          count: count > 0 ? count : 1,
+        });
       }
     }
     by_market.push({

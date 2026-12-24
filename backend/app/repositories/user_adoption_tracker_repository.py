@@ -5,6 +5,7 @@ directly by the database engine, and transforms the resulting rows into the API 
 """
 
 import logging
+from collections import Counter
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 from sqlalchemy import text
@@ -52,10 +53,11 @@ def match_coverage_grid(
     """
     Build one coverage block per market.
 
-    Mapping rows draw the empty grid. A published pager fills one cell, and a
-    second pager on that same cell does not add another tick. published_count
-    is every published pager row for the market. A pager that fits no cell is
-    counted in unmapped_count and still counts in published_count.
+    Mapping rows draw the empty grid. A published pager fills one cell, and
+    each extra pager on that same cell raises the cell count. Campaign is not
+    part of the cell. published_count is every published pager row for the
+    market. filled stays the number of unique filled cells. A pager that fits
+    no cell is counted in unmapped_count and still counts in published_count.
     """
     markets: Dict[str, Dict[str, Any]] = {}
 
@@ -98,7 +100,9 @@ def match_coverage_grid(
                 block["category_pairs"].add(pair)
                 categories.append(child_value)
 
-    filled_by_market: Dict[str, set] = {market: set() for market in markets}
+    filled_by_market: Dict[str, Counter] = {
+        market: Counter() for market in markets
+    }
     unmapped_by_market: Dict[str, int] = {market: 0 for market in markets}
     published_by_market: Dict[str, int] = {market: 0 for market in markets}
 
@@ -106,7 +110,7 @@ def match_coverage_grid(
         market = _cell_text(row["market"])
         if market not in markets:
             block_for(market)
-            filled_by_market[market] = set()
+            filled_by_market[market] = Counter()
             unmapped_by_market[market] = 0
             published_by_market[market] = 0
         block = markets[market]
@@ -128,7 +132,7 @@ def match_coverage_grid(
         if cell is None:
             unmapped_by_market[market] += 1
         else:
-            filled_by_market[market].add(cell)
+            filled_by_market[market][cell] += 1
 
     blocks: List[Dict[str, Any]] = []
     for market, block in markets.items():
@@ -146,18 +150,20 @@ def match_coverage_grid(
             business_groups.append({"business_group": group, "categories": categories})
             category_order.extend((group, category) for category in categories)
 
-        filled_set = filled_by_market.get(market, set())
+        filled_counts = filled_by_market.get(market, Counter())
         filled_cells = []
         for channel in block["channel_order"]:
             for row_name in (NATIONAL_ROW, *block["retailers"][channel]):
                 for group, category in category_order:
-                    if (channel, row_name, group, category) in filled_set:
+                    count = filled_counts.get((channel, row_name, group, category), 0)
+                    if count:
                         filled_cells.append(
                             {
                                 "channel": channel,
                                 "row": row_name,
                                 "business_group": group,
                                 "category": category,
+                                "count": count,
                             }
                         )
 
@@ -167,7 +173,7 @@ def match_coverage_grid(
                 "channels": channels,
                 "business_groups": business_groups,
                 "filled_cells": filled_cells,
-                "filled": len(filled_set),
+                "filled": len(filled_counts),
                 "possible": row_count * len(category_order),
                 "unmapped_count": unmapped_by_market.get(market, 0),
                 "published_count": published_by_market.get(market, 0),
