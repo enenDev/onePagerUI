@@ -212,6 +212,10 @@ function MarketGrid({
     channel.rows.map((row, rowIndex) => ({ channel, row, rowIndex })),
   );
   const coverage = categoryCoverage(block);
+  const inGridCount = block.filled_cells.reduce(
+    (total, cell) => total + cell.count,
+    0,
+  );
 
   return (
     <section className="max-w-full overflow-hidden rounded-xl border border-border bg-white p-4 shadow-sm">
@@ -229,8 +233,12 @@ function MarketGrid({
           </div>
           <p className="mt-2 text-sm flex items-center text-slate-700">
             <Circle size={6} className="mr-2" />
-            Total no. of published One-Pagers:{" "}
+            Total number of one pagers published:{" "}
             {formatCount(block.published_count)}
+          </p>
+          <p className="mt-2 text-sm flex items-center text-slate-700">
+            <Circle size={6} className="mr-2" />
+            Total number of one pagers in the grid: {formatCount(inGridCount)}
           </p>
           <p className="mt-1 flex items-center text-sm text-slate-700">
             <Circle size={6} className="mr-2" />
@@ -341,7 +349,8 @@ function MarketGrid({
                           ),
                         ) ?? 0;
                       const published = count > 0;
-                      const isNational = row.trim().toLowerCase() === "national";
+                      const isNational =
+                        row.trim().toLowerCase() === "national";
                       const fillColor = published
                         ? isNational
                           ? nationalFillColor
@@ -394,7 +403,10 @@ export function CoverageGrid({
   const years = data.years;
   const selectedYear = years.includes(year) ? year : defaultCoverageYear(years);
   const yearBlock = selectedYear ? data.by_year[selectedYear] : undefined;
-  const blocks = marketsInDropdownOrder(yearBlock?.by_market ?? [], marketOrder);
+  const blocks = marketsInDropdownOrder(
+    yearBlock?.by_market ?? [],
+    marketOrder,
+  );
   const selected = blocks.find((block) => block.market === market) ?? blocks[0];
   const showYear = !loading && years.length > 0;
   const showMarkets = !loading && blocks.length > 0 && Boolean(selected);
